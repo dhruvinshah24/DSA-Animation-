@@ -978,7 +978,7 @@ export function generateTreeTrace(mode = 'bfs') {
     visited: [...visited],
     frontier: [],
     mode,
-    activeLine: { cpp: 6, java: 6, python: 5 },
+    activeLine: { cpp: mode === 'bfs' ? 6 : 5, java: mode === 'bfs' ? 6 : 5, python: mode === 'bfs' ? 5 : 5 },
     vars: { totalVisited: nodes.length, order: visited.map((i) => nodes[i]).join(' → ') },
     message: `${mode.toUpperCase()} traversal complete! Every node visited once in O(n).`,
     isDone: true,
@@ -1194,7 +1194,7 @@ export function generateRainwaterTrace(rawHeights) {
   }
   steps.push({
     heights, water: [...water], left: l, right: r, total, active: -1,
-    activeLine: { cpp: 12, java: 12, python: 12 },
+    activeLine: { cpp: 12, java: 12, python: 11 },
     vars: { totalWater: total, space: 'O(1)' },
     message: `Done! Total trapped rainwater = ${total} units in O(n) time & O(1) space!`,
     isDone: true,
@@ -1269,7 +1269,7 @@ export function generateContainerWaterTrace(rawHeights) {
   }
   steps.push({
     heights, left: bestPair[0], right: bestPair[1], currArea: best, bestArea: best, bestPair: [...bestPair],
-    activeLine: { cpp: 8, java: 8, python: 8 },
+    activeLine: { cpp: 8, java: 8, python: 7 },
     vars: { maxArea: best, walls: `[${bestPair[0]}, ${bestPair[1]}]` },
     message: `Done! Maximum water container holds ${best} units between indices ${bestPair[0]} and ${bestPair[1]}!`,
     isDone: true,
@@ -1327,9 +1327,146 @@ export function generateThreeSumTrace(rawArr) {
   }
   steps.push({
     arr, pointers: {}, found: [],
-    activeLine: { cpp: 16, java: 16, python: 15 },
+    activeLine: { cpp: 16, java: 16, python: 14 },
     vars: { uniqueTriplets: triplets.join(' ') || 'none' },
     message: `Done! Found ${triplets.length} unique zero-sum triplet(s): ${triplets.join(', ') || 'none'}.`,
+    isDone: true,
+  });
+  return steps;
+}
+
+export function generateRottenOrangesTrace(preset = 'classic') {
+  const presets = {
+    classic: [
+      [2, 1, 1, 0],
+      [1, 1, 0, 1],
+      [0, 1, 1, 1],
+    ],
+    dual: [
+      [2, 1, 1, 1, 2],
+      [1, 0, 1, 0, 1],
+      [1, 1, 1, 1, 1],
+    ],
+    blocked: [
+      [2, 1, 1],
+      [0, 1, 1],
+      [1, 0, 1],
+    ],
+  };
+  const grid = (presets[preset] || presets.classic).map((r) => [...r]);
+  const R = grid.length, C = grid[0].length;
+  const q = [];
+  let fresh = 0;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] === 2) q.push([r, c]);
+      else if (grid[r][c] === 1) fresh++;
+    }
+  }
+
+  const steps = [{
+    grid: grid.map((r) => [...r]),
+    minute: 0,
+    newlyRotted: [],
+    freshLeft: fresh,
+    queueLen: q.length,
+    activeLine: { cpp: 2, java: 2, python: 2 },
+    vars: { minute: 0, fresh, queueSize: q.length },
+    message: `Seed ALL ${q.length} initially rotten orange(s) into the BFS queue at minute 0! Fresh = ${fresh}.`,
+  }];
+
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let minute = 0;
+  while (q.length > 0 && fresh > 0) {
+    const size = q.length;
+    const newlyRotted = [];
+    for (let k = 0; k < size; k++) {
+      const [r, c] = q.shift();
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] === 1) {
+          grid[nr][nc] = 2;
+          fresh--;
+          q.push([nr, nc]);
+          newlyRotted.push([nr, nc]);
+        }
+      }
+    }
+    if (newlyRotted.length > 0) {
+      minute++;
+      steps.push({
+        grid: grid.map((r) => [...r]),
+        minute,
+        newlyRotted,
+        freshLeft: fresh,
+        queueLen: q.length,
+        activeLine: { cpp: 8, java: 8, python: 7 },
+        vars: { minute, infected: newlyRotted.length, freshLeft: fresh, queueSize: q.length },
+        message: `Minute ${minute}: wave infected ${newlyRotted.length} neighbor orange(s)! ${fresh} fresh left.`,
+      });
+    }
+  }
+
+  const ok = fresh === 0;
+  steps.push({
+    grid: grid.map((r) => [...r]),
+    minute: ok ? minute : -1,
+    newlyRotted: [],
+    freshLeft: fresh,
+    queueLen: 0,
+    activeLine: { cpp: 11, java: 11, python: 9 },
+    vars: { answer: ok ? minute : -1, freshRemaining: fresh },
+    message: ok
+      ? `All oranges rotted in ${minute} minute(s) via simultaneous Multi-Source BFS!`
+      : `Impossible! ${fresh} fresh orange(s) are completely walled off → return -1.`,
+    isDone: true,
+  });
+  return steps;
+}
+
+export function generateMergeIntervalsTrace(preset = 'classic') {
+  const presets = {
+    classic: [[1, 3], [2, 6], [8, 10], [9, 12], [15, 18]],
+    nested: [[1, 10], [2, 4], [5, 7], [12, 14], [13, 16]],
+    chain: [[1, 4], [3, 7], [6, 9], [8, 12]],
+  };
+  const input = (presets[preset] || presets.classic).map((x) => [...x]).sort((a, b) => a[0] - b[0]);
+  const maxEnd = Math.max(...input.map((x) => x[1]), 10);
+  const merged = [];
+
+  const steps = [{
+    input, merged: [], cursor: -1, action: 'start', maxEnd,
+    activeLine: { cpp: 1, java: 1, python: 1 },
+    vars: { count: input.length, mergedCount: 0 },
+    message: 'Step 1: Sort intervals by start time so overlaps always appear side by side!',
+  }];
+
+  for (let i = 0; i < input.length; i++) {
+    const [s, e] = input[i];
+    if (!merged.length || s > merged[merged.length - 1][1]) {
+      merged.push([s, e]);
+      steps.push({
+        input, merged: merged.map((x) => [...x]), cursor: i, action: 'push', maxEnd,
+        activeLine: { cpp: 4, java: 4, python: 4 },
+        vars: { curr: `[${s},${e}]`, action: 'PUSH NEW', mergedCount: merged.length },
+        message: `[${s},${e}] does not overlap the last interval → push it as a new range!`,
+      });
+    } else {
+      const prevEnd = merged[merged.length - 1][1];
+      merged[merged.length - 1][1] = Math.max(prevEnd, e);
+      steps.push({
+        input, merged: merged.map((x) => [...x]), cursor: i, action: 'merge', maxEnd,
+        activeLine: { cpp: 6, java: 6, python: 6 },
+        vars: { curr: `[${s},${e}]`, action: 'MERGE', newEnd: merged[merged.length - 1][1] },
+        message: `Overlap (${s} ≤ ${prevEnd})! Stretch last interval end → [${merged[merged.length - 1][0]},${merged[merged.length - 1][1]}]!`,
+      });
+    }
+  }
+  steps.push({
+    input, merged: merged.map((x) => [...x]), cursor: input.length, action: 'done', maxEnd,
+    activeLine: { cpp: 8, java: 8, python: 7 },
+    vars: { finalRanges: merged.map(([a, b]) => `[${a},${b}]`).join(' ') },
+    message: `Done! Compressed ${input.length} intervals into ${merged.length} clean disjoint span(s)!`,
     isDone: true,
   });
   return steps;

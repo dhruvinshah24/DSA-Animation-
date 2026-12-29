@@ -31,6 +31,8 @@ import {
   generateLCSTrace,
   generateContainerWaterTrace,
   generateThreeSumTrace,
+  generateRottenOrangesTrace,
+  generateMergeIntervalsTrace,
 } from './algoTraces';
 
 export function buildTrace(problem, input) {
@@ -112,6 +114,10 @@ export function buildTrace(problem, input) {
       return generateContainerWaterTrace(safeArr);
     case 'three-sum':
       return generateThreeSumTrace(safeArr);
+    case 'rotten-oranges':
+      return generateRottenOrangesTrace(input?.str ?? 'classic');
+    case 'merge-intervals':
+      return generateMergeIntervalsTrace(input?.str ?? 'classic');
 
     default:
       return generateSelectionSortTrace(safeArr);

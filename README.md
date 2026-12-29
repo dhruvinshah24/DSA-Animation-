@@ -17,9 +17,9 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
   - Sticky syllabus sidebar with per-step progress bars
   - Instant search (`/`), difficulty & status filters (`All / Todo / Solved / Saved / Interactive`)
   - Full-screen Split-Pane Study Workspace for every problem with Key Insight, Mental Model, 4-Step Thinking Blueprint, Edge Cases & Traps, reusable template, practice links, auto-saved personal notes, and `←` / `→` keyboard stepping
-- **Step-by-Step Dry-Run Visualizer (33 Studio Problems)**:
+- **Step-by-Step Dry-Run Visualizer (35 Studio Problems)**:
   - Play, Pause, Step Forward/Back, Reset, timeline scrubber, speed slider (`0.5x`–`2x`), custom inputs, live Variables & State watch, and synced **C++ / Java / Python** code highlighting
-  - Includes Sorting (all 5), Two Sum, Kadane's, DNF, Majority Element, 3Sum, Longest Unique Substring, Container With Most Water, Standard/Bound/Rotated BS, Koko Eating Bananas, Reverse & Cycle LL, Valid Parentheses, Monotonic NGE, LRU Cache, Trapping Rainwater, Tree BFS/DFS, Climbing Stairs DP, 0/1 Knapsack, and LCS 2D DP Grid (custom pair strings)
+  - Includes Sorting (all 5), Two Sum, Kadane's, DNF, Majority Element, 3Sum, Longest Unique Substring, Container With Most Water, Merge Intervals, Standard/Bound/Rotated BS, Koko Eating Bananas, Reverse & Cycle LL, Valid Parentheses, Monotonic NGE, LRU Cache, Trapping Rainwater, Tree BFS/DFS, **Rotten Oranges (Multi-Source BFS)**, Climbing Stairs DP, 0/1 Knapsack, and LCS 2D DP Grid (custom pair strings)
 - **Logic Gym**:
   - **Bug Hunter**: 6 real interview code snippets — click the exact buggy line to catch it!
   - **Constraint → Algorithm Decoder** (`n ≤ 10` to `n ≤ 10⁹`)

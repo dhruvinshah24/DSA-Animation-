@@ -257,7 +257,7 @@ export const A2Z_PART_2 = [
           ['s12-m6', 'Candy Distribution', 'Hard', '2-Pass Greedy', 'O(n)', 'O(1)', 'Left→right fixes ascending neighbors; right→left fixes descending neighbors!'],
           ['s12-m7', 'Insert Interval', 'Medium', 'Intervals', 'O(n)', 'O(n)', 'Copy left non-overlapping, merge overlapping with min/max, copy rest.'],
           ['s12-m8', 'Non-overlapping Intervals (Min Erase)', 'Medium', 'Interval Greedy', 'O(n log n)', 'O(1)', 'Count max non-overlapping (sort by end time), answer = n − maxKept!'],
-          ['s12-m9', 'Merge Intervals', 'Medium', 'Intervals', 'O(n log n)', 'O(n)', 'Sort by start time and stretch last interval whenever curr.start <= last.end.'],
+          ['s12-m9', 'Merge Intervals', 'Medium', 'Intervals', 'O(n log n)', 'O(n)', 'Sort by start time and stretch last interval whenever curr.start <= last.end.', 'merge-intervals'],
           ['s12-m10', 'Shortest Job First (SJF) Scheduling', 'Easy', 'Greedy', 'O(n log n)', 'O(1)', 'Sort burst times ascending; accumulate waiting time prefix sum to minimize average wait!'],
           ['s12-m11', 'Page Faults in LRU', 'Medium', 'Simulation', 'O(n·c)', 'O(c)', 'Maintain recent-use order list of size cap; miss increments faults & evicts oldest page!'],
         ],

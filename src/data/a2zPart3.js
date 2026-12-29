@@ -108,7 +108,7 @@ export const A2Z_PART_3 = [
           ['s15-1', 'Graph Representation (Adj List vs Matrix)', 'Easy', 'Graph', 'O(V+E)', 'O(V+E)', 'Use Adjacency List for sparse graphs; Matrix only when V <= 500.'],
           ['s15-2', 'BFS & DFS of Connected Graph', 'Easy', 'BFS / DFS', 'O(V+E)', 'O(V)', 'Mark visited WHEN pushing to Queue so duplicates never clog it!'],
           ['s15-3', 'Number of Provinces (Components)', 'Medium', 'DFS / DSU', 'O(V+E)', 'O(V)', 'Loop all nodes; each unvisited node starts 1 DFS and increments count.'],
-          ['s15-4', 'Rotten Oranges (Multi-Source BFS)', 'Medium', 'Multi-BFS', 'O(m·n)', 'O(m·n)', 'Seed ALL rotten oranges into Queue at t=0 so waves expand simultaneously!'],
+          ['s15-4', 'Rotten Oranges (Multi-Source BFS)', 'Medium', 'Multi-BFS', 'O(m·n)', 'O(m·n)', 'Seed ALL rotten oranges into Queue at t=0 so waves expand simultaneously!', 'rotten-oranges'],
           ['s15-5', 'Flood Fill Algorithm', 'Easy', 'BFS / DFS', 'O(m·n)', 'O(m·n)', 'Guard against oldColor == newColor or DFS loops forever!'],
           ['s15-6', 'Detect Cycle in Undirected Graph (BFS/DFS)', 'Medium', 'Parent Track', 'O(V+E)', 'O(V)', 'Hitting a visited neighbor that is NOT your direct parent = CYCLE!'],
           ['s15-7', '0/1 Matrix (Nearest Cell Having 1)', 'Medium', 'Multi-BFS', 'O(m·n)', 'O(m·n)', 'Push all 1s at dist 0 and spread outward layer by layer!'],

@@ -157,7 +157,7 @@ export const A2Z_PART_1 = [
           ['s3-h4', '4Sum (Unique Quadruplets)', 'Medium', 'Two Pointers', 'O(n³)', 'O(1)', 'Same as 3Sum with two outer loops i, j. Use 64-bit long for target sums!'],
           ['s3-h5', 'Largest Subarray with 0 Sum', 'Medium', 'Prefix Sum + Map', 'O(n)', 'O(n)', 'If the same prefixSum repeats at i and j, subarray (i+1..j) sums to 0!'],
           ['s3-h6', 'Count Subarrays with XOR = K', 'Hard', 'Prefix XOR + Map', 'O(n)', 'O(n)', 'Look up mp[xr ^ k] — exact XOR twin of Subarray Sum = K!'],
-          ['s3-h7', 'Merge Overlapping Intervals', 'Medium', 'Sorting', 'O(n log n)', 'O(n)', 'Sort by start time; if curr.start <= last.end, extend last.end = max(...).'],
+          ['s3-h7', 'Merge Overlapping Intervals', 'Medium', 'Sorting', 'O(n log n)', 'O(n)', 'Sort by start time; if curr.start <= last.end, extend last.end = max(...).', 'merge-intervals'],
           ['s3-h8', 'Merge Two Sorted Arrays Without Extra Space', 'Hard', 'Gap / Swap', 'O((n+m)log)', 'O(1)', 'Swap big tail of A with small head of B and sort both — or use Shell Gap method.'],
           ['s3-h9', 'Find Repeating & Missing Number', 'Hard', 'Math / XOR', 'O(n)', 'O(1)', 'Sum & sum-of-squares give x−y and x²−y² → solve instantly in O(1) space!'],
           ['s3-h10', 'Count Inversions (Merge Sort)', 'Hard', 'Merge Sort', 'O(n log n)', 'O(n)', 'When right[j] < left[i], add (mid − i + 1) inversions in one shot!'],

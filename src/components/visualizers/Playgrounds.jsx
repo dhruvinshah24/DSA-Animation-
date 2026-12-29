@@ -497,7 +497,7 @@ function StackQueuePlayground() {
           <AnimatePresence>
             {stack.map((v, i) => (
               <motion.div
-                key={v}
+                key={`s-${i}-${v}`}
                 initial={{ y: -18, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -18, opacity: 0 }}
@@ -544,7 +544,7 @@ function StackQueuePlayground() {
             {queue.map((v, i) => (
               <motion.div
                 layout
-                key={v}
+                key={`q-${i}-${v}`}
                 initial={{ x: 24, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -24, opacity: 0 }}

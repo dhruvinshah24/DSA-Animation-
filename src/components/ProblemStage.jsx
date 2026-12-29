@@ -36,6 +36,7 @@ import {
 import { SlidingWindowVisualizer } from './visualizers/ExtraPlaygrounds';
 import { RainwaterVisualizer, LCSGridVisualizer } from './visualizers/ShowcaseVisualizers';
 import { ContainerWaterVisualizer } from './visualizers/MoreShowcases';
+import { RottenOrangesVisualizer, MergeIntervalsVisualizer } from './visualizers/GraphIntervalVisualizers';
 import { HighlightedCode } from '../utils/syntaxHighlight';
 import { sfx } from '../utils/soundFx';
 
@@ -86,6 +87,10 @@ function renderVisualizer(problem, step) {
       return <LCSGridVisualizer step={step} />;
     case 'container-water':
       return <ContainerWaterVisualizer step={step} />;
+    case 'rotten-oranges':
+      return <RottenOrangesVisualizer step={step} />;
+    case 'merge-intervals':
+      return <MergeIntervalsVisualizer step={step} />;
     default:
       return <ArrayCellsVisualizer step={step} />;
   }
@@ -126,7 +131,9 @@ export function ProblemStage({
 
   const isMastered = Boolean(progress.problems[problem.id]);
   const codeLines = (problem.code[lang] || problem.code.cpp).split('\n');
-  const activeLineIdx = currentStep?.activeLine?.[lang] ?? -1;
+  const rawActiveLine = currentStep?.activeLine?.[lang] ?? -1;
+  const activeLineIdx =
+    rawActiveLine >= 0 ? Math.min(rawActiveLine, codeLines.length - 1) : -1;
 
   const applyCustomInput = (e) => {
     e.preventDefault();

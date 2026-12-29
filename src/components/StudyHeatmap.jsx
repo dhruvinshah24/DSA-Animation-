@@ -38,7 +38,7 @@ export function StudyHeatmap({ activity = {}, streak = 0 }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-14 gap-1.5">
+      <div className="grid grid-cols-7 sm:grid-cols-14 gap-1.5">
         {days.map((d) => (
           <div
             key={d.key}

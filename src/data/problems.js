@@ -1877,6 +1877,142 @@ export const PROBLEMS = {
 #       dist[v] = d + w; heappush(pq, (dist[v], v))`,
     },
   },
+  'rotten-oranges': {
+    id: 'rotten-oranges',
+    moduleId: 'trees-graphs',
+    title: 'Rotten Oranges (Multi-BFS)',
+    difficulty: 'Medium',
+    tag: 'Grid Wave BFS',
+    visualizer: 'rotten-oranges',
+    defaultInput: { str: 'classic' },
+    presets: [
+      { label: 'Classic 3×4', value: { str: 'classic' } },
+      { label: 'Dual Sources', value: { str: 'dual' } },
+      { label: 'Blocked (−1)', value: { str: 'blocked' } },
+    ],
+    inputType: 'none',
+    intuition: [
+      {
+        stage: 'Brute',
+        title: 'Run separate BFS from each rotten orange',
+        complexity: 'O((m·n)²)',
+        summary: 'Slow — repeats waves across the same grid cells.',
+      },
+      {
+        stage: 'Optimal',
+        title: 'Seed ALL rotten oranges at minute 0',
+        complexity: 'O(m · n) time · O(m · n) space',
+        summary: 'Push every starting 2 into the queue upfront so every rotten wave expands simultaneously level by level!',
+      },
+    ],
+    code: {
+      cpp: `int orangesRotting(vector<vector<int>>& g) {
+  queue<pair<int,int>> q;
+  int fresh = 0, mins = 0; // seed all 2s
+  while (!q.empty() && fresh > 0) {
+    int sz = q.size();
+    while (sz--) {
+      auto [r, c] = q.front(); q.pop();
+      for (auto [nr, nc] : neighbors(r, c)) {
+        if (g[nr][nc] == 1) { g[nr][nc] = 2; fresh--; q.push({nr,nc}); }
+      }
+    }
+    mins++;
+  }
+  return fresh == 0 ? mins : -1;
+}`,
+      java: `int orangesRotting(int[][] g) {
+  Queue<int[]> q = new ArrayDeque<>();
+  int fresh = 0, mins = 0; // seed all 2s
+  while (!q.isEmpty() && fresh > 0) {
+    int sz = q.size();
+    while (sz-- > 0) {
+      int[] cur = q.poll();
+      for (int[] nb : neighbors(cur)) {
+        if (g[nb[0]][nb[1]] == 1) { g[nb[0]][nb[1]] = 2; fresh--; q.add(nb); }
+      }
+    }
+    mins++;
+  }
+  return fresh == 0 ? mins : -1;
+}`,
+      python: `def oranges_rotting(g):
+    q = deque() # seed all 2s
+    fresh = mins = 0
+    while q and fresh > 0:
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for nr, nc in neighbors(r, c):
+                if g[nr][nc] == 1:
+                    g[nr][nc] = 2; fresh -= 1; q.append((nr, nc))
+        mins += 1
+    return mins if fresh == 0 else -1`,
+    },
+  },
+  'merge-intervals': {
+    id: 'merge-intervals',
+    moduleId: 'arrays',
+    title: 'Merge Intervals',
+    difficulty: 'Medium',
+    tag: 'Timeline Merge',
+    visualizer: 'merge-intervals',
+    defaultInput: { str: 'classic' },
+    presets: [
+      { label: 'Classic 5', value: { str: 'classic' } },
+      { label: 'Nested', value: { str: 'nested' } },
+      { label: 'Chain Overlap', value: { str: 'chain' } },
+    ],
+    inputType: 'none',
+    intuition: [
+      {
+        stage: 'Brute',
+        title: 'Compare every interval pair repeatedly',
+        complexity: 'O(n²) time',
+        summary: 'Without sorting, overlaps can sit anywhere in the array.',
+      },
+      {
+        stage: 'Optimal',
+        title: 'Sort by start time & extend tail',
+        complexity: 'O(n log n) time · O(n) space',
+        summary: 'Once sorted, any overlapping interval sits right next to the last merged range — just stretch `end = max(end, curr.end)`!',
+      },
+    ],
+    code: {
+      cpp: `vector<vector<int>> merge(vector<vector<int>>& iv) {
+  sort(iv.begin(), iv.end());
+  vector<vector<int>> out;
+  for (auto& cur : iv) {
+    if (out.empty() || cur[0] > out.back()[1]) {
+      out.push_back(cur);
+    } else {
+      out.back()[1] = max(out.back()[1], cur[1]);
+    }
+  }
+  return out;
+}`,
+      java: `int[][] merge(int[][] iv) {
+  Arrays.sort(iv, (a, b) -> Integer.compare(a[0], b[0]));
+  List<int[]> out = new ArrayList<>();
+  for (int[] cur : iv) {
+    if (out.isEmpty() || cur[0] > out.get(out.size()-1)[1]) {
+      out.add(cur);
+    } else {
+      out.get(out.size()-1)[1] = Math.max(out.get(out.size()-1)[1], cur[1]);
+    }
+  }
+  return out.toArray(new int[0][]);
+}`,
+      python: `def merge(iv):
+    iv.sort()
+    out = []
+    for s, e in iv:
+        if not out or s > out[-1][1]:
+            out.append([s, e])
+        else:
+            out[-1][1] = max(out[-1][1], e)
+    return out`,
+    },
+  },
 
   // ── Module 8: Dynamic Programming ──────────────────────────────────────────
   'climbing-stairs': {

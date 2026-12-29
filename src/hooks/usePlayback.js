@@ -5,6 +5,7 @@ export function usePlayback(totalSteps, { onReachEnd } = {}) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const reachedEndRef = useRef(false);
+  const prevTotalRef = useRef(totalSteps);
 
   const maxIndex = Math.max(0, totalSteps - 1);
 
@@ -16,34 +17,26 @@ export function usePlayback(totalSteps, { onReachEnd } = {}) {
 
   const stepForward = useCallback(() => {
     setIsPlaying(false);
-    setStepIndex((prev) => {
-      const next = Math.min(maxIndex, prev + 1);
-      if (next === maxIndex && prev !== maxIndex && !reachedEndRef.current && onReachEnd) {
-        reachedEndRef.current = true;
-        onReachEnd();
-      }
-      return next;
-    });
-  }, [maxIndex, onReachEnd]);
+    setStepIndex((prev) => Math.min(maxIndex, prev + 1));
+  }, [maxIndex]);
 
   const stepBack = useCallback(() => {
     setIsPlaying(false);
     setStepIndex((prev) => {
-      if (prev < maxIndex) reachedEndRef.current = false;
+      if (prev <= maxIndex) reachedEndRef.current = false;
       return Math.max(0, prev - 1);
     });
   }, [maxIndex]);
 
   const togglePlay = useCallback(() => {
-    setIsPlaying((prev) => {
-      if (!prev && stepIndex >= maxIndex) {
-        reachedEndRef.current = false;
-        setStepIndex(0);
-        return true;
-      }
-      return !prev;
-    });
-  }, [stepIndex, maxIndex]);
+    if (!isPlaying && stepIndex >= maxIndex && maxIndex > 0) {
+      reachedEndRef.current = false;
+      setStepIndex(0);
+      setIsPlaying(true);
+      return;
+    }
+    setIsPlaying((prev) => !prev);
+  }, [isPlaying, stepIndex, maxIndex]);
 
   const jumpTo = useCallback(
     (idx) => {
@@ -55,38 +48,42 @@ export function usePlayback(totalSteps, { onReachEnd } = {}) {
     [maxIndex]
   );
 
-  // Clamp if totalSteps changes (e.g., new custom input)
+  // Reset cleanly when trace length changes (new problem or custom input)
   useEffect(() => {
-    setStepIndex(0);
-    setIsPlaying(false);
-    reachedEndRef.current = false;
+    if (prevTotalRef.current !== totalSteps) {
+      prevTotalRef.current = totalSteps;
+      setStepIndex(0);
+      setIsPlaying(false);
+      reachedEndRef.current = false;
+    }
   }, [totalSteps]);
 
+  // Trigger completion callback safely OUTSIDE state updaters
   useEffect(() => {
-    if (!isPlaying) return;
-    if (stepIndex >= maxIndex) {
+    if (maxIndex > 0 && stepIndex === maxIndex && !reachedEndRef.current) {
+      reachedEndRef.current = true;
       setIsPlaying(false);
-      if (!reachedEndRef.current && maxIndex > 0 && onReachEnd) {
-        reachedEndRef.current = true;
-        onReachEnd();
-      }
-      return;
+      onReachEnd?.();
     }
+  }, [stepIndex, maxIndex, onReachEnd]);
+
+  // Auto-play timer
+  useEffect(() => {
+    if (!isPlaying || stepIndex >= maxIndex) return;
     const delayMs = Math.round(920 / speed);
     const timer = setTimeout(() => {
-      setStepIndex((prev) => {
-        const next = Math.min(maxIndex, prev + 1);
-        return next;
-      });
+      setStepIndex((prev) => Math.min(maxIndex, prev + 1));
     }, delayMs);
     return () => clearTimeout(timer);
-  }, [isPlaying, stepIndex, maxIndex, speed, onReachEnd]);
+  }, [isPlaying, stepIndex, maxIndex, speed]);
 
   // Keyboard shortcuts: Space (play/pause), Left/Right arrow (step)
+  // Safely disabled when typing or while any modal/dialog is open
   useEffect(() => {
     const handleKey = (e) => {
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (document.querySelector('[role="dialog"]')) return;
       if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();

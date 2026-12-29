@@ -87,7 +87,7 @@ export const MODULES = [
       { op: 'Brute Force Pairs', time: 'O(n²)', space: 'O(1)', level: 'bad', note: 'Checks every combo' },
     ],
     playgroundType: 'arrays',
-    problemIds: ['largest-element', 'two-sum', 'kadanes-algo', 'dutch-national-flag', 'majority-element', 'longest-unique-substr', 'three-sum', 'container-water'],
+    problemIds: ['largest-element', 'two-sum', 'kadanes-algo', 'dutch-national-flag', 'majority-element', 'longest-unique-substr', 'three-sum', 'container-water', 'merge-intervals'],
   },
   {
     id: 'binary-search',
@@ -207,7 +207,7 @@ export const MODULES = [
       { op: 'Dijkstra (Heap)', time: 'O(E log V)', space: 'O(V)', level: 'good', note: 'Greedy shortest path' },
     ],
     playgroundType: 'trees-graphs',
-    problemIds: ['tree-bfs', 'tree-height', 'dijkstra-overview'],
+    problemIds: ['tree-bfs', 'tree-height', 'rotten-oranges', 'dijkstra-overview'],
   },
   {
     id: 'dp',
