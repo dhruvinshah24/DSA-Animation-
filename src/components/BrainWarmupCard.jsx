@@ -57,6 +57,8 @@ export function BrainWarmupCard({
   const handleJump = (item) => {
     if (item.type === 'bug') {
       onOpenLogicTab?.('bugs', item.bugId);
+    } else if (item.type === 'sql') {
+      onOpenLogicTab?.('sql', item.sqlId);
     } else if (item.type === 'arcade') {
       onOpenLogicTab?.('arcade');
     } else if (item.vizId) {
@@ -69,6 +71,7 @@ export function BrainWarmupCard({
   const sourceBadge = (item) => {
     if (item.type === 'arcade') return 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35';
     if (item.type === 'bug') return 'bg-rose-500/15 text-rose-200 border-rose-400/35';
+    if (item.type === 'sql') return 'bg-sky-500/15 text-sky-200 border-sky-400/35';
     if (item.isWeakSpot) return 'bg-amber-500/15 text-amber-200 border-amber-400/35';
     return 'bg-white/[0.05] text-zinc-400 border-white/[0.1]';
   };

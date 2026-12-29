@@ -8,9 +8,14 @@ import {
   Flame,
   ShieldAlert,
   RotateCcw,
+  Database,
+  Timer,
 } from 'lucide-react';
 import { PatternArcade } from './PatternArcade';
 import { BugHunter } from './BugHunter';
+import { SqlArcade } from './SqlArcade';
+import { MockInterview } from './MockInterview';
+import { ComplexityDecoder } from './ComplexityDecoder';
 
 // ── 1. CONSTRAINT DECODER DATA ───────────────────────────────────────────────
 const CONSTRAINTS = [
@@ -178,15 +183,21 @@ const EDGE_CASES = [
 
 const GYM_TABS = [
   { id: 'arcade', label: 'Pattern Arcade', badge: '397', icon: Zap },
-  { id: 'bugs', label: 'Break the Code', badge: '15', icon: Bug },
-  { id: 'decoder', label: 'Constraint Decoder & Ladders', icon: Gauge },
+  { id: 'bugs', label: 'Bug Bosses', badge: '15', icon: Bug },
+  { id: 'sql', label: 'SQL Arcade', badge: '20', icon: Database },
+  { id: 'mock', label: 'Mock Round', icon: Timer },
+  { id: 'complexity', label: 'Speed Decoder', icon: Gauge },
+  { id: 'decoder', label: 'Constraints', icon: ShieldAlert },
 ];
 
 export function LogicGymView({
   progress,
   initialTab = 'arcade',
   initialBossId = null,
+  initialSqlId = null,
   onRecordResult,
+  onRecordMockRound,
+  onRecordComplexity,
   onLaunchViz,
   onOpenProblemDrawer,
 }) {
@@ -282,6 +293,32 @@ export function LogicGymView({
           progress={progress}
           initialBossId={initialBossId}
           onRecordResult={onRecordResult}
+        />
+      )}
+
+      {/* TAB 3: SQL / DBMS QUERY VISUALIZER & ARCADE (20) */}
+      {tab === 'sql' && (
+        <SqlArcade
+          progress={progress}
+          initialSqlId={initialSqlId}
+          onRecordResult={onRecordResult}
+        />
+      )}
+
+      {/* TAB 4: TIMED MOCK INTERVIEW SIMULATOR */}
+      {tab === 'mock' && (
+        <MockInterview
+          progress={progress}
+          onRecordMockRound={onRecordMockRound}
+          onOpenProblemDrawer={onOpenProblemDrawer}
+        />
+      )}
+
+      {/* TAB 5: 60s CONSTRAINT-TO-COMPLEXITY SPEED DECODER */}
+      {tab === 'complexity' && (
+        <ComplexityDecoder
+          progress={progress}
+          onRecordComplexity={onRecordComplexity}
         />
       )}
 

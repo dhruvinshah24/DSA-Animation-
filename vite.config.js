@@ -12,6 +12,15 @@ export default defineConfig({
           vendor: ['react', 'react-dom'],
           motion: ['framer-motion'],
           icons: ['lucide-react', 'canvas-confetti'],
+          a2z: [
+            './src/data/a2zPart1.js',
+            './src/data/a2zPart2.js',
+            './src/data/a2zPart3.js',
+          ],
+          problems: [
+            './src/data/problems.js',
+            './src/data/advancedProblems.js',
+          ],
         },
       },
     },

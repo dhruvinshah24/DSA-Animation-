@@ -14,7 +14,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 
 ## Features
 
-- **Overview Dashboard**: Live looping Hero Visualizer (Sorting, Binary Search, DP Cache), mastery ring, Easy/Medium/Hard progress bars, XP rank progression, **Today's 10-Min Brain Warmup** (SM-2 spaced repetition `1d → 3d → 7d → 14d` pulling from missed Pattern Arcade questions, failed Bug Bosses, and problems marked Need Review), **28-day Study Consistency Heatmap**, Daily Random Challenge Spinner, and JSON Backup/Restore.
+- **Overview Dashboard**: Live looping Hero Visualizer (Sorting, Binary Search, DP Cache), mastery ring, Easy/Medium/Hard progress bars, XP rank progression, **Today's 10-Min Brain Warmup** (SM-2 spaced repetition `1d → 3d → 7d → 14d` pulling from missed Pattern Arcade questions, failed Bug Bosses, SQL Arcade misses, Mock rounds, and problems marked Need Review), **Placement Readiness Breakdown** (Core Patterns, Bug Hunter 15, Aha! Ladders 12, SQL Arcade 20, Mock Rounds), **28-day Study Consistency Heatmap**, Daily Random Challenge Spinner, and **validated JSON Backup/Restore**.
 - **Foundations Academy (19 Interactive Labs)**: Hands-on animated playgrounds with analogies, logic breakdowns, Big-O tables, copyable C++/Java/Python patterns, common traps, and an interactive **Spot the Pattern** drill quiz:
   - 1D Arrays, 2D Arrays & Spiral Matrix (4-wall peeler)
   - Two Pointers, Sliding Window, Sorting Race (all 5 side-by-side), Binary Search (1–64 game)
@@ -45,9 +45,12 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
     - Graphs: Rotten Oranges (Multi-Source BFS), **Dijkstra's Shortest Path (Min-Heap + Distance Table)**, **Kahn's Topological Sort (DAG)**, **Disjoint Set Union (Path Compression & Rank)**
     - Dynamic Programming: Climbing Stairs, **0/1 Knapsack (with Backtracked Items)**, **LCS 2D Grid (with Reconstructed String)**
     - Tries & Strings: **Trie Insert / Search / StartsWith**, **KMP Pattern Matching (LPS Jump Table)**
-- **Active Logic Gym**:
+- **Active Logic Gym & Placement Prep Suite**:
   - **Pattern Recognition Arcade (397-problem pool)**: Timed `15s` mode, constraint badges, 4 candidate patterns, combo streaks, XP saved to `localStorage`, Constraint Clues, and direct visualizer launch
   - **“Break the Code” Edge-Case Boss Fights (15 bosses)**: Classic C++ (`5`), Java (`5`), and Python (`5`) Striver A2Z traps — defeat by clicking the buggy line OR picking the breaking test case, then step through the 3-frame break replay & 1-line fix
+  - **SQL / DBMS Query Visualizer & Arcade (20 challenges)**: LeetCode SQL 50 style JOINs, GROUP BY/HAVING, conditional aggregation, date filters, CTEs & Window Functions with step-by-step execution row highlighting and SM-2 miss tracking
+  - **Timed Mock Interview Simulator**: Distraction-free `45-min` Full & `15-min` Sprint rounds across 4 tracks (SWE Arrays, Graphs & DP, Mixed A2Z, Analyst Arrays + SQL) with phase checklist timers, progressive hints (`−15 XP`), edge-case checklist, and post-round scorecard
+  - **Constraint-to-Complexity “Speed Decoder”**: `60s` drill with visual **`10⁸` ops/sec TLE Bar** (`Safe` vs `TLE`) across `14` real interview constraints
   - **Constraint → Algorithm Decoder**, Brute → Optimal Ladders, and Edge-Case Armor checklist
 - **Live Code Arena (10 Runnable JS Challenges)**: In-browser editor with line-number gutter, `Tab` indent, `Ctrl+Enter` run shortcut, real test cases, runtime in `ms`, and `console.log` output
 - **Global Command Palette (`Ctrl+K` / `Cmd+K`)** & optional synthesized **Web Audio micro-SFX** with mute toggle
@@ -75,5 +78,5 @@ npm run preview
 
 ## Verification
 
-- **218/218 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `148/148` Trainer tests (Pattern Arcade across all `397` A2Z problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, SM-2 `1d → 3d → 7d → 14d` scheduling)
+- **366/366 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `296/296` Trainer & Placement tests (`397` Pattern Arcade problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, `20` SQL Arcade challenges, `4` Mock tracks, `14` Complexity drills vs `10⁸` budget, SM-2 `1d → 3d → 7d → 14d` scheduler, strict JSON backup validation)
 - **GitHub Pages Auto-Deploy**: Configured via `.github/workflows/deploy.yml` and `base: '/DSA-Animation-/'` in `vite.config.js`

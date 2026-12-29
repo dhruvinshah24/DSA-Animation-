@@ -15,6 +15,9 @@ import { DIFFICULTY_STYLES } from '../data/problems';
 import { HeroLiveShowcase } from './HeroLiveShowcase';
 import { StudyHeatmap } from './StudyHeatmap';
 import { BrainWarmupCard } from './BrainWarmupCard';
+import { AHA_LADDERS } from '../data/ahaLadders';
+import { BUG_BOSSES } from '../data/bugBosses';
+import { SQL_CHALLENGES } from '../data/sqlData';
 
 export function DashboardView({
   progress,
@@ -196,6 +199,78 @@ export function DashboardView({
         onLaunchViz={onLaunchViz}
         onOpenLogicTab={onOpenLogicTab}
       />
+
+      {/* Placement Readiness Breakdown */}
+      <section className="rounded-2xl border border-white/[0.08] bg-[#10131a] p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-200">
+            Placement Readiness Breakdown
+          </h2>
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+            <button type="button" onClick={() => onOpenLogicTab?.('sql')} className="rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 py-1 font-bold text-sky-200 hover:bg-sky-500/20">SQL Arcade</button>
+            <button type="button" onClick={() => onOpenLogicTab?.('mock')} className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 font-bold text-amber-200 hover:bg-amber-500/20">Mock Round</button>
+            <button type="button" onClick={() => onOpenLogicTab?.('complexity')} className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 font-bold text-emerald-200 hover:bg-emerald-500/20">Speed Decoder</button>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {[
+            {
+              label: 'Core Patterns',
+              done: Object.keys(progress.problems || {}).filter((k) => progress.problems[k]).length,
+              total: TOTAL_COUNTS.visualizers || 44,
+              bar: 'bg-cyan-400',
+              onClick: () => onLaunchViz('studio'),
+            },
+            {
+              label: 'Bug Hunter',
+              done: BUG_BOSSES.filter((b) => progress.defeatedBugs?.[b.id]).length,
+              total: BUG_BOSSES.length,
+              bar: 'bg-rose-400',
+              onClick: () => onOpenLogicTab?.('bugs'),
+            },
+            {
+              label: 'Aha! Ladders',
+              done: Object.keys(AHA_LADDERS).filter((pid) => progress.problems?.[pid]).length,
+              total: Object.keys(AHA_LADDERS).length,
+              bar: 'bg-amber-400',
+              onClick: () => onLaunchViz('studio', 'arrays', 'two-sum'),
+            },
+            {
+              label: 'SQL Arcade',
+              done: SQL_CHALLENGES.filter((c) => progress.sqlStats?.solved?.[c.id]).length,
+              total: SQL_CHALLENGES.length,
+              bar: 'bg-sky-400',
+              onClick: () => onOpenLogicTab?.('sql'),
+            },
+            {
+              label: 'Mock Rounds',
+              done: Math.min(5, progress.mockStats?.rounds || 0),
+              total: 5,
+              extra: `${progress.mockStats?.rounds || 0} done`,
+              bar: 'bg-emerald-400',
+              onClick: () => onOpenLogicTab?.('mock'),
+            },
+          ].map((m) => {
+            const mpct = m.total ? Math.min(100, Math.round((m.done / m.total) * 100)) : 0;
+            return (
+              <button
+                key={m.label}
+                type="button"
+                onClick={m.onClick}
+                className="rounded-xl border border-white/[0.07] bg-[#0b0e14] p-3.5 text-left hover:border-white/[0.18] transition-colors space-y-2"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-zinc-200">{m.label}</span>
+                  <span className="font-mono text-[11px] text-zinc-400">{m.extra || `${m.done}/${m.total}`}</span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                  <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${mpct}%` }} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* 28-Day Study Consistency Heatmap */}
       <StudyHeatmap activity={progress.activity || {}} streak={progress.streak || 0} />

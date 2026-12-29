@@ -36,6 +36,8 @@ export default function App() {
     toggleStar,
     saveNote,
     recordTrainerResult,
+    recordMockRound,
+    recordComplexityRun,
     toggleNeedReview,
     completeWarmupItem,
     exportProgress,
@@ -56,7 +58,7 @@ export default function App() {
           : 'dashboard',
         mod: MODULES.some((m) => m.id === mod) ? mod : 'sorting',
         prob: prob && PROBLEMS[prob] ? prob : 'bubble-sort',
-        logicTab: ['arcade', 'bugs', 'decoder'].includes(tab) ? tab : 'arcade',
+        logicTab: ['arcade', 'bugs', 'sql', 'mock', 'complexity', 'decoder'].includes(tab) ? tab : 'arcade',
       };
     } catch {
       return { view: 'dashboard', mod: 'sorting', prob: 'bubble-sort', logicTab: 'arcade' };
@@ -69,6 +71,7 @@ export default function App() {
   const [activeFoundationId, setActiveFoundationId] = useState('1d-array');
   const [logicTab, setLogicTab] = useState(initialParams.logicTab);
   const [logicBossId, setLogicBossId] = useState(null);
+  const [logicSqlId, setLogicSqlId] = useState(null);
   const [sheetStepId, setSheetStepId] = useState(null);
   const [sheetFilter, setSheetFilter] = useState('all');
   const [searchTrigger] = useState(0);
@@ -128,9 +131,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenLogicTab = (tab = 'arcade', bossId = null) => {
+  const handleOpenLogicTab = (tab = 'arcade', targetId = null) => {
     setLogicTab(tab);
-    setLogicBossId(bossId);
+    setLogicBossId(tab === 'bugs' ? targetId : null);
+    setLogicSqlId(tab === 'sql' ? targetId : null);
     setActiveView('logic');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -208,7 +212,10 @@ export default function App() {
                     progress={progress}
                     initialTab={logicTab}
                     initialBossId={logicBossId}
+                    initialSqlId={logicSqlId}
                     onRecordResult={recordTrainerResult}
+                    onRecordMockRound={recordMockRound}
+                    onRecordComplexity={recordComplexityRun}
                     onLaunchViz={handleLaunchViz}
                     onOpenProblemDrawer={setDrawerProblem}
                   />

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { scheduleReviewItem, todayISO } from '../utils/sm2';
+import { validateAndMergeProgress } from '../utils/progressIO';
 
 const STORAGE_KEY = 'dsa_quest_progress_v2';
 const LEGACY_KEY = 'dsa_quest_progress_v1';
@@ -17,6 +18,9 @@ const DEFAULT_PROGRESS = {
   reviewQueue: {},   // SM-2 spaced repetition weak spots
   arcadeStats: { bestStreak: 0, totalCorrect: 0, totalPlayed: 0 },
   defeatedBugs: {},  // { bossId: true }
+  sqlStats: { solved: {}, attempted: 0, correct: 0 },
+  mockStats: { rounds: 0, history: [] },
+  complexityStats: { bestScore: 0, totalCorrect: 0, totalPlayed: 0 },
   xp: 0,
   streak: 0,
   lastActiveDate: null,
@@ -91,6 +95,9 @@ export function useProgress() {
           reviewQueue: parsed.reviewQueue || {},
           arcadeStats: parsed.arcadeStats || { bestStreak: 0, totalCorrect: 0, totalPlayed: 0 },
           defeatedBugs: parsed.defeatedBugs || {},
+          sqlStats: parsed.sqlStats || { solved: {}, attempted: 0, correct: 0 },
+          mockStats: parsed.mockStats || { rounds: 0, history: [] },
+          complexityStats: parsed.complexityStats || { bestScore: 0, totalCorrect: 0, totalPlayed: 0 },
           xp: Number(parsed.xp) || 0,
           streak: Number(parsed.streak) || 0,
         };
@@ -180,24 +187,10 @@ export function useProgress() {
   }, [progress]);
 
   const importProgress = useCallback((jsonText) => {
-    try {
-      const parsed = JSON.parse(jsonText);
-      if (typeof parsed !== 'object' || parsed === null) return false;
-      setProgress({
-        ...DEFAULT_PROGRESS,
-        ...parsed,
-        concepts: parsed.concepts || {},
-        problems: parsed.problems || {},
-        solved: parsed.solved || {},
-        starred: parsed.starred || {},
-        notes: parsed.notes || {},
-        xp: Number(parsed.xp) || 0,
-        streak: Number(parsed.streak) || 0,
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    const res = validateAndMergeProgress(jsonText, DEFAULT_PROGRESS);
+    if (!res.ok) return false;
+    setProgress(res.data);
+    return true;
   }, []);
 
   const resetProgress = useCallback(() => {
@@ -205,10 +198,10 @@ export function useProgress() {
   }, []);
 
   const recordTrainerResult = useCallback(
-    ({ key, type, title, subtitle, correct, xpDelta = 0, nextStreak = 0, problemId = null, vizId = null, moduleId = null, bugId = null }) => {
+    ({ key, type, title, subtitle, correct, xpDelta = 0, nextStreak = 0, problemId = null, vizId = null, moduleId = null, bugId = null, sqlId = null }) => {
       setProgress((prev) => {
         const prevQueue = prev.reviewQueue || {};
-        const meta = { key, type, title, subtitle, problemId, vizId, moduleId, bugId };
+        const meta = { key, type, title, subtitle, problemId, vizId, moduleId, bugId, sqlId };
         const nextRec = correct
           ? (prevQueue[key] ? scheduleReviewItem(prevQueue[key], meta, 'good') : null)
           : scheduleReviewItem(prevQueue[key], meta, 'miss');
@@ -227,18 +220,77 @@ export function useProgress() {
           };
         }
 
+        let nextSql = prev.sqlStats || { solved: {}, attempted: 0, correct: 0 };
+        if (type === 'sql' && sqlId) {
+          nextSql = {
+            solved: correct ? { ...(nextSql.solved || {}), [sqlId]: true } : (nextSql.solved || {}),
+            attempted: (nextSql.attempted || 0) + 1,
+            correct: (nextSql.correct || 0) + (correct ? 1 : 0),
+          };
+        }
+
         return {
           ...prev,
           ...(correct ? updateStreak(prev) : {}),
           reviewQueue: nextQueue,
           defeatedBugs: nextDefeated,
           arcadeStats: nextArcade,
+          sqlStats: nextSql,
           xp: Math.max(0, (prev.xp || 0) + xpDelta),
         };
       });
     },
     []
   );
+
+  const recordMockRound = useCallback(({ trackId, trackLabel, durationMode, confidence, hintsUsed, xp, items = [] }) => {
+    setProgress((prev) => {
+      const nextQueue = { ...(prev.reviewQueue || {}) };
+      if (confidence !== 'nailed') {
+        for (const it of items) {
+          const k = it.kind === 'sql' ? `sql:${it.id}` : `prob:${it.id}`;
+          nextQueue[k] = scheduleReviewItem(nextQueue[k], {
+            key: k,
+            type: it.kind === 'sql' ? 'sql' : 'problem',
+            title: it.title,
+            subtitle: `Mock (${confidence}) · ${it.pattern}`,
+            problemId: it.kind === 'dsa' ? it.id : null,
+            vizId: it.problem?.vizId || null,
+            moduleId: it.problem?.moduleId || null,
+            sqlId: it.kind === 'sql' ? it.id : null,
+          }, 'miss');
+        }
+      }
+      const prevMock = prev.mockStats || { rounds: 0, history: [] };
+      const entry = { date: todayStr(), trackId, trackLabel, durationMode, confidence, hintsUsed, xp };
+      return {
+        ...prev,
+        ...updateStreak(prev),
+        reviewQueue: nextQueue,
+        mockStats: {
+          rounds: (prevMock.rounds || 0) + 1,
+          history: [entry, ...(prevMock.history || [])].slice(0, 20),
+        },
+        xp: Math.max(0, (prev.xp || 0) + xp),
+      };
+    });
+  }, []);
+
+  const recordComplexityRun = useCallback(({ score, total }) => {
+    setProgress((prev) => {
+      const prevC = prev.complexityStats || { bestScore: 0, totalCorrect: 0, totalPlayed: 0 };
+      return {
+        ...prev,
+        ...(score > 0 ? updateStreak(prev) : {}),
+        complexityStats: {
+          bestScore: Math.max(prevC.bestScore || 0, score || 0),
+          totalCorrect: (prevC.totalCorrect || 0) + (score || 0),
+          totalPlayed: (prevC.totalPlayed || 0) + (total || 0),
+        },
+        xp: Math.max(0, (prev.xp || 0) + (score || 0) * 10),
+      };
+    });
+  }, []);
 
   const toggleNeedReview = useCallback((problem) => {
     if (!problem?.id) return;
@@ -299,6 +351,8 @@ export function useProgress() {
     toggleStar,
     saveNote,
     recordTrainerResult,
+    recordMockRound,
+    recordComplexityRun,
     toggleNeedReview,
     completeWarmupItem,
     exportProgress,
