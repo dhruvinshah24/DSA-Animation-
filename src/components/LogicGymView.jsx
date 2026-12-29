@@ -16,6 +16,7 @@ import { BugHunter } from './BugHunter';
 import { SqlArcade } from './SqlArcade';
 import { MockInterview } from './MockInterview';
 import { ComplexityDecoder } from './ComplexityDecoder';
+import { ErrorBoundary } from './ErrorBoundary';
 
 // ── 1. CONSTRAINT DECODER DATA ───────────────────────────────────────────────
 const CONSTRAINTS = [
@@ -244,7 +245,7 @@ export function LogicGymView({
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.08] bg-[#10131a] p-1">
+        <div className="flex flex-wrap sm:inline-flex items-center gap-1 max-w-full overflow-x-auto rounded-xl border border-white/[0.08] bg-[#10131a] p-1">
           {GYM_TABS.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -278,6 +279,7 @@ export function LogicGymView({
       </div>
 
       {/* TAB 1: PATTERN RECOGNITION ARCADE */}
+      <ErrorBoundary title="This Logic Gym tab recovered from an error" resetKey={tab}>
       {tab === 'arcade' && (
         <PatternArcade
           progress={progress}
@@ -463,6 +465,7 @@ export function LogicGymView({
           </div>
         </div>
       )}
+      </ErrorBoundary>
     </motion.div>
   );
 }

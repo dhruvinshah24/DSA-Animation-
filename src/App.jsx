@@ -6,6 +6,7 @@ import { useProgress } from './hooks/useProgress';
 import { TopNav } from './components/TopNav';
 import { DashboardView } from './components/DashboardView';
 import { CommandPalette } from './components/CommandPalette';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Code-split heavy views for instant initial page load
 const A2ZSheetView = lazy(() => import('./components/A2ZSheetView').then((m) => ({ default: m.A2ZSheetView })));
@@ -163,7 +164,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#090b10] ambient-bg text-slate-100">
+      <div className="min-h-screen flex flex-col overflow-x-clip bg-[#090b10] ambient-bg text-slate-100">
         <TopNav
           activeView={activeView}
           onChangeView={(v) => {
@@ -208,17 +209,19 @@ export default function App() {
 
               {activeView === 'logic' && (
                 <motion.div key="logic" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <LogicGymView
-                    progress={progress}
-                    initialTab={logicTab}
-                    initialBossId={logicBossId}
-                    initialSqlId={logicSqlId}
-                    onRecordResult={recordTrainerResult}
-                    onRecordMockRound={recordMockRound}
-                    onRecordComplexity={recordComplexityRun}
-                    onLaunchViz={handleLaunchViz}
-                    onOpenProblemDrawer={setDrawerProblem}
-                  />
+                  <ErrorBoundary title="Logic Gym encountered an unexpected error" resetKey={`${activeView}-${logicTab}`}>
+                    <LogicGymView
+                      progress={progress}
+                      initialTab={logicTab}
+                      initialBossId={logicBossId}
+                      initialSqlId={logicSqlId}
+                      onRecordResult={recordTrainerResult}
+                      onRecordMockRound={recordMockRound}
+                      onRecordComplexity={recordComplexityRun}
+                      onLaunchViz={handleLaunchViz}
+                      onOpenProblemDrawer={setDrawerProblem}
+                    />
+                  </ErrorBoundary>
                 </motion.div>
               )}
 
@@ -285,13 +288,15 @@ export default function App() {
                       }}
                     />
                   ) : (
-                    <ProblemStage
-                      module={activeModule}
-                      problemId={activeProblemId}
-                      onSelectProblem={(pid) => setActiveProblemId(pid)}
-                      progress={progress}
-                      onToggleProblem={toggleProblem}
-                    />
+                    <ErrorBoundary title="Visualizer recovered from an invalid input or state" resetKey={`${activeModuleId}-${activeProblemId}`}>
+                      <ProblemStage
+                        module={activeModule}
+                        problemId={activeProblemId}
+                        onSelectProblem={(pid) => setActiveProblemId(pid)}
+                        progress={progress}
+                        onToggleProblem={toggleProblem}
+                      />
+                    </ErrorBoundary>
                   )}
                 </motion.div>
               )}

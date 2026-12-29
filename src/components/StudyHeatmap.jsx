@@ -1,5 +1,6 @@
 import React from 'react';
 import { Flame } from 'lucide-react';
+import { todayISO } from '../utils/sm2';
 
 export function StudyHeatmap({ activity = {}, streak = 0 }) {
   const days = [];
@@ -7,7 +8,7 @@ export function StudyHeatmap({ activity = {}, streak = 0 }) {
   for (let i = 27; i >= 0; i--) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = todayISO(d);
     const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     days.push({ key, label, count: Number(activity[key]) || 0 });
   }

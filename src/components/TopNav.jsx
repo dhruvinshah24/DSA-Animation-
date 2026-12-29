@@ -38,7 +38,7 @@ export function TopNav({ activeView, onChangeView, progress, onQuickSearch }) {
 
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-white/[0.07] bg-[#090b10]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-full max-w-[1560px] items-center justify-between gap-2 sm:gap-4 px-2.5 sm:px-6">
         {/* Brand */}
         <button
           type="button"
@@ -59,7 +59,7 @@ export function TopNav({ activeView, onChangeView, progress, onQuickSearch }) {
         </button>
 
         {/* Minimal Center Navigation */}
-        <nav className="flex items-center gap-0.5 rounded-lg border border-white/[0.07] bg-[#10131a] p-0.5" aria-label="Primary navigation">
+        <nav className="flex items-center gap-0.5 overflow-x-auto max-w-full rounded-lg border border-white/[0.07] bg-[#10131a] p-0.5" aria-label="Primary navigation">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeView === tab.id;

@@ -1,5 +1,6 @@
 # DSA Quest — Visual Striver A2Z Studio
 
+[![Release](https://img.shields.io/badge/Release-v1.0.0-emerald?style=for-the-badge)](#verification)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=for-the-badge)](https://dhruvinshah24.github.io/DSA-Animation-/)
 [![Problems](https://img.shields.io/badge/Striver%20A2Z-397%20Problems-34d399?style=for-the-badge)](#features)
 [![Visualizers](https://img.shields.io/badge/Studio%20Visualizers-44%20Animated-a78bfa?style=for-the-badge)](#features)
@@ -62,6 +63,13 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 - **Framer Motion**
 - **Lucide React** & **canvas-confetti**
 
+## Getting Started — Daily 15-Min Loop
+
+1. **Min 0–5 · Brain Warmup (`Overview`):** Clear your `5` SM-2 due items (`1d → 3d → 7d → 14d`) pulling from missed Arcade rounds, failed Bug Bosses, SQL misses, and problems marked **Need Review**.
+2. **Min 5–9 · Speed Instincts (`Logic Gym`):** Run `3–5` rounds of **Pattern Recognition Arcade** (`15s` timer) or a `60s` **Speed Decoder** drill against the `10⁸ ops/sec` TLE bar.
+3. **Min 9–12 · Visual Intuition (`Visualizer`):** Toggle **Predict Mode** and drag the **Brute → Better → Optimal “Aha!” Slider** on one flagship Striver A2Z problem.
+4. **Min 12–15 · Edge-Case Armor (`Bug Bosses` / `SQL Arcade`):** Defeat `1` Bug Boss (click the buggy line or pick the breaking test case) or step through `1` SQL execution pipeline — feeds your **28-day Study Heatmap** automatically!
+
 ## Run Locally
 
 ```bash
@@ -76,7 +84,9 @@ npm run build
 npm run preview
 ```
 
-## Verification
+## Verification (v1.0.0)
 
-- **366/366 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `296/296` Trainer & Placement tests (`397` Pattern Arcade problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, `20` SQL Arcade challenges, `4` Mock tracks, `14` Complexity drills vs `10⁸` budget, SM-2 `1d → 3d → 7d → 14d` scheduler, strict JSON backup validation)
-- **GitHub Pages Auto-Deploy**: Configured via `.github/workflows/deploy.yml` and `base: '/DSA-Animation-/'` in `vite.config.js`
+- **370/370 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `300/300` Trainer, Placement & v1.0.0 regression checks (`397` Pattern Arcade problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, `20` SQL Arcade challenges, `4` Mock tracks, `14` Complexity drills vs `10⁸` budget, SM-2 `1d → 3d → 7d → 14d` scheduler, strict JSON backup validation, local-tz heatmap & keyboard/dialog guards)
+- **Production build:** `✓ 2054 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,164.2 kB` total, main bundle `376.05 kB` / `121.20 kB` gzipped)
+- **Subpath integrity:** Verified `7` HTML refs + `16` lazy chunk refs under `base: '/DSA-Animation-/'` — `0` missing assets
+- **GitHub Pages Auto-Deploy**: `.github/workflows/deploy.yml` builds cleanly on every push to `main` (requires **Settings → Pages → Source: GitHub Actions** enabled once in the repository)

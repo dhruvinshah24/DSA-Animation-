@@ -130,6 +130,7 @@ export function CommandPalette({ open, onClose, onNavigate }) {
             transition={{ duration: 0.16 }}
             className="relative w-full max-w-2xl rounded-2xl border border-white/[0.12] bg-[#0e1118] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] overflow-hidden"
             role="dialog"
+            data-palette="true"
             aria-label="Command palette"
           >
             {/* Input */}

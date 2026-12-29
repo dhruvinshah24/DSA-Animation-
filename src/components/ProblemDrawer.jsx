@@ -49,6 +49,7 @@ export function ProblemDrawer({
 
   useEffect(() => {
     const onKey = (e) => {
+      if (document.querySelector('[data-palette="true"]')) return;
       if (e.key === 'Escape') onClose();
     };
     if (problem) window.addEventListener('keydown', onKey);
@@ -65,7 +66,8 @@ export function ProblemDrawer({
     if (!problem) return;
     const onNav = (e) => {
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (document.querySelector('[data-palette="true"]')) return;
       if (e.key === 'ArrowLeft' && prevProb) {
         e.preventDefault();
         onSelectProblem?.(prevProb);

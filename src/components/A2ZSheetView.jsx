@@ -43,7 +43,8 @@ export function A2ZSheetView({
   useEffect(() => {
     const onKey = (e) => {
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (document.querySelector('[role="dialog"]')) return;
       if (e.key === '/') {
         e.preventDefault();
         searchRef.current?.focus();

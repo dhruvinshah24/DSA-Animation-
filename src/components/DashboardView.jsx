@@ -67,10 +67,11 @@ export function DashboardView({
     const reader = new FileReader();
     reader.onload = () => {
       const ok = onImport(String(reader.result || ''));
-      setImportMsg(ok ? 'Progress restored.' : 'Invalid JSON file.');
-      setTimeout(() => setImportMsg(''), 2500);
+      setImportMsg(ok ? '✓ Progress restored cleanly.' : '✕ Invalid backup JSON — existing progress kept safe.');
+      setTimeout(() => setImportMsg(''), 3500);
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   const ringC = 2 * Math.PI * 44;
@@ -340,6 +341,8 @@ export function DashboardView({
               onClick={() => {
                 if (window.confirm('Reset ALL saved progress, bookmarks, notes, and XP? This cannot be undone.')) {
                   onReset();
+                  setImportMsg('All local progress reset.');
+                  setTimeout(() => setImportMsg(''), 3000);
                 }
               }}
               className="rounded-lg border border-white/[0.08] p-2 text-zinc-400 hover:text-rose-300 hover:border-rose-500/30"
