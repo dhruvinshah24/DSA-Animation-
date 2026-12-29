@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: var(--font-sans);
+    background-color: #090b10;
+    color: #f1f5f9;
+    letter-spacing: -0.011em;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}
+
+/* Calm Obsidian Studio Surfaces (Linear / Vercel inspired) */
+.ambient-bg {
+  background-color: #090b10;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -12%, rgba(56, 189, 248, 0.08), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 90% 10%, rgba(167, 139, 250, 0.045), transparent 60%);
+}
+
+.studio-card {
+  background: #10131a;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.8);
+}
+
+.glass-card {
+  background: #10131a;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 36px -20px rgba(0, 0, 0, 0.85);
+}
+
+.grid-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.code-line-active {
+  background: rgba(56, 189, 248, 0.14);
+  border-left: 2px solid #38bdf8;
+}
+
+input[type="range"].speed-slider {
+  accent-color: #38bdf8;
+}

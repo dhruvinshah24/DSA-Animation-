@@ -1,0 +1,273 @@
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
+import { MODULES } from './data/curriculum';
+import { useProgress } from './hooks/useProgress';
+import { TopNav } from './components/TopNav';
+import { DashboardView } from './components/DashboardView';
+import { CommandPalette } from './components/CommandPalette';
+
+// Code-split heavy views for instant initial page load
+const A2ZSheetView = lazy(() => import('./components/A2ZSheetView').then((m) => ({ default: m.A2ZSheetView })));
+const ConceptStage = lazy(() => import('./components/ConceptStage').then((m) => ({ default: m.ConceptStage })));
+const ProblemStage = lazy(() => import('./components/ProblemStage').then((m) => ({ default: m.ProblemStage })));
+const ProblemDrawer = lazy(() => import('./components/ProblemDrawer').then((m) => ({ default: m.ProblemDrawer })));
+const FoundationsView = lazy(() => import('./components/foundations/FoundationsView').then((m) => ({ default: m.FoundationsView })));
+const CodeArenaView = lazy(() => import('./components/CodeArenaView').then((m) => ({ default: m.CodeArenaView })));
+const LogicGymView = lazy(() => import('./components/LogicGymView').then((m) => ({ default: m.LogicGymView })));
+
+function ViewFallback() {
+  return (
+    <div className="flex items-center justify-center py-24">
+      <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#10131a] px-5 py-3 text-xs font-mono text-zinc-400">
+        <span className="h-2 w-2 rounded-full bg-sky-400 animate-ping" />
+        Loading interactive studio...
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const {
+    progress,
+    toggleConcept,
+    toggleProblem,
+    toggleSolved,
+    toggleStar,
+    saveNote,
+    exportProgress,
+    importProgress,
+    resetProgress,
+  } = useProgress();
+
+  const [activeView, setActiveView] = useState('dashboard');
+  const [activeModuleId, setActiveModuleId] = useState('sorting');
+  const [activeProblemId, setActiveProblemId] = useState('bubble-sort');
+  const [activeFoundationId, setActiveFoundationId] = useState('1d-array');
+  const [sheetStepId, setSheetStepId] = useState(null);
+  const [sheetFilter, setSheetFilter] = useState('all');
+  const [searchTrigger] = useState(0);
+  const [drawerProblem, setDrawerProblem] = useState(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const activeModule = MODULES.find((m) => m.id === activeModuleId) || MODULES[0];
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const handleLaunchViz = (viewOrModule, moduleOrViz, maybeProblemId) => {
+    if (viewOrModule === 'foundations' || viewOrModule === 'arena' || viewOrModule === 'logic') {
+      setActiveView(viewOrModule);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (viewOrModule === 'lab' || viewOrModule === 'studio') {
+      setActiveModuleId(moduleOrViz || 'sorting');
+      if (maybeProblemId) {
+        setActiveProblemId(maybeProblemId);
+      } else {
+        const mod = MODULES.find((m) => m.id === moduleOrViz);
+        if (mod?.problemIds?.[0]) setActiveProblemId(mod.problemIds[0]);
+      }
+      setActiveView(viewOrModule);
+    } else {
+      setActiveModuleId(viewOrModule);
+      setActiveProblemId(moduleOrViz);
+      setActiveView('studio');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenStepInSheet = (stepId) => {
+    setSheetFilter('all');
+    setSheetStepId(stepId);
+    setActiveView('sheet');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenSheetFilter = (filter) => {
+    setSheetStepId(null);
+    setSheetFilter(filter);
+    setActiveView('sheet');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePaletteNavigate = (action) => {
+    if (action.type === 'view') {
+      setActiveView(action.view);
+    } else if (action.type === 'foundation') {
+      setActiveFoundationId(action.id);
+      setActiveView('foundations');
+    } else if (action.type === 'problem') {
+      setDrawerProblem(action.problem);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectModule = (modId) => {
+    setActiveModuleId(modId);
+    const mod = MODULES.find((m) => m.id === modId);
+    if (mod?.problemIds?.[0]) setActiveProblemId(mod.problemIds[0]);
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#090b10] ambient-bg text-slate-100">
+        <TopNav
+          activeView={activeView}
+          onChangeView={(v) => {
+            setActiveView(v);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          progress={progress}
+          onQuickSearch={() => setPaletteOpen(true)}
+        />
+
+        <main className="flex-1 w-full max-w-[1560px] mx-auto px-4 py-6 sm:px-6">
+          <Suspense fallback={<ViewFallback />}>
+            <AnimatePresence mode="wait">
+              {activeView === 'dashboard' && (
+                <motion.div key="dashboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <DashboardView
+                    progress={progress}
+                    onOpenStepInSheet={handleOpenStepInSheet}
+                    onOpenSheetFilter={handleOpenSheetFilter}
+                    onLaunchViz={handleLaunchViz}
+                    onOpenProblemDrawer={setDrawerProblem}
+                    onExport={exportProgress}
+                    onImport={importProgress}
+                    onReset={resetProgress}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'foundations' && (
+                <motion.div key="foundations" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <FoundationsView
+                    progress={progress}
+                    initialLessonId={activeFoundationId}
+                    onToggleLearned={toggleConcept}
+                    onLaunchVisualizer={handleLaunchViz}
+                    onOpenStepInSheet={handleOpenStepInSheet}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'logic' && (
+                <motion.div key="logic" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <LogicGymView />
+                </motion.div>
+              )}
+
+              {activeView === 'arena' && (
+                <motion.div key="arena" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <CodeArenaView onSolveChallenge={toggleProblem} />
+                </motion.div>
+              )}
+
+              {activeView === 'sheet' && (
+                <motion.div key="sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <A2ZSheetView
+                    progress={progress}
+                    initialStepId={sheetStepId}
+                    initialFilter={sheetFilter}
+                    searchTrigger={searchTrigger}
+                    onToggleSolved={toggleSolved}
+                    onToggleStar={toggleStar}
+                    onOpenDrawer={setDrawerProblem}
+                    onLaunchVisualizer={handleLaunchViz}
+                  />
+                </motion.div>
+              )}
+
+              {(activeView === 'lab' || activeView === 'studio') && (
+                <motion.div
+                  key={activeView}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="space-y-5"
+                >
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {MODULES.map((mod) => {
+                      const active = mod.id === activeModuleId;
+                      const done = Boolean(progress.concepts[mod.id]);
+                      return (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          onClick={() => handleSelectModule(mod.id)}
+                          className={`shrink-0 inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+                            active
+                              ? 'bg-sky-500/15 border-sky-400/50 text-white'
+                              : 'bg-[#10131a] border-white/[0.07] text-zinc-400 hover:border-white/[0.16] hover:text-zinc-200'
+                          }`}
+                        >
+                          <span className="font-mono text-[10px] text-sky-400">{mod.number}</span>
+                          <span>{mod.shortTitle}</span>
+                          {done && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {activeView === 'lab' ? (
+                    <ConceptStage
+                      module={activeModule}
+                      isMastered={Boolean(progress.concepts[activeModule.id])}
+                      onToggleMastered={() => toggleConcept(activeModule.id)}
+                      onGoToProblems={() => {
+                        setActiveProblemId(activeModule.problemIds[0]);
+                        setActiveView('studio');
+                      }}
+                    />
+                  ) : (
+                    <ProblemStage
+                      module={activeModule}
+                      problemId={activeProblemId}
+                      onSelectProblem={(pid) => setActiveProblemId(pid)}
+                      progress={progress}
+                      onToggleProblem={toggleProblem}
+                    />
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </Suspense>
+        </main>
+
+        {/* Global Study Workspace */}
+        {drawerProblem && (
+          <Suspense fallback={null}>
+            <ProblemDrawer
+              problem={drawerProblem}
+              onClose={() => setDrawerProblem(null)}
+              isSolved={Boolean(progress.solved[drawerProblem.id])}
+              isStarred={Boolean(progress.starred[drawerProblem.id])}
+              note={progress.notes[drawerProblem.id] || ''}
+              onToggleSolved={toggleSolved}
+              onToggleStar={toggleStar}
+              onSaveNote={saveNote}
+              onLaunchVisualizer={(modId, vizId) => handleLaunchViz('studio', modId, vizId)}
+              onSelectProblem={setDrawerProblem}
+            />
+          </Suspense>
+        )}
+
+        {/* Global Ctrl+K Command Palette */}
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onNavigate={handlePaletteNavigate}
+        />
+      </div>
+    </MotionConfig>
+  );
+}
