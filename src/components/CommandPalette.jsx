@@ -18,7 +18,9 @@ import { ALL_FOUNDATIONS } from '../data/foundationsData';
 const QUICK_VIEWS = [
   { id: 'v-dash', group: 'Jump to Page', title: 'Overview Dashboard', sub: 'Progress ring, live hero & 18-step roadmap', icon: LayoutDashboard, action: { type: 'view', view: 'dashboard' } },
   { id: 'v-fnd', group: 'Jump to Page', title: 'Foundations Academy (19 Labs)', sub: '1D/2D Arrays, Spiral, N-Queens, DP Tree, DSU, Kahn’s, Bits & Trie', icon: BookOpen, action: { type: 'view', view: 'foundations' } },
-  { id: 'v-logic', group: 'Jump to Page', title: 'Logic Gym (Bug Hunter & Decoder)', sub: 'Click real buggy lines, decode constraints & Optimization Ladders', icon: Brain, action: { type: 'view', view: 'logic' } },
+  { id: 'v-logic', group: 'Jump to Page', title: 'Logic Gym — Pattern Recognition Arcade', sub: 'Timed pattern spotting across all 397 A2Z problems + combo XP', icon: Brain, action: { type: 'logicTab', tab: 'arcade' } },
+  { id: 'v-bugs', group: 'Jump to Page', title: 'Break the Code — 15 Bug Boss Fights', sub: 'Click the buggy line or pick the breaking test case (C++/Java/Python)', icon: Brain, action: { type: 'logicTab', tab: 'bugs' } },
+  { id: 'v-decoder', group: 'Jump to Page', title: 'Constraint Decoder & Optimization Ladders', sub: 'Map n ≤ 10⁵ / 10⁹ constraints directly to optimal algorithms', icon: Brain, action: { type: 'logicTab', tab: 'decoder' } },
   { id: 'v-sheet', group: 'Jump to Page', title: 'Complete Striver A2Z Sheet', sub: 'All 18 steps & 397 problems tracker', icon: ListChecks, action: { type: 'view', view: 'sheet' } },
   { id: 'v-arena', group: 'Jump to Page', title: 'Live Code Arena (10 Challenges)', sub: 'Write, run & test real JavaScript solutions', icon: Terminal, action: { type: 'view', view: 'arena' } },
   { id: 'v-lab', group: 'Jump to Page', title: 'Concept Labs & Sorting Race', sub: 'Playgrounds & Dijkstra / Heap labs', icon: FlaskConical, action: { type: 'view', view: 'lab' } },

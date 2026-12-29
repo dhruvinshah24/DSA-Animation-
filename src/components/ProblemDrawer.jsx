@@ -19,6 +19,7 @@ import {
   Code2,
   Compass,
   CheckSquare,
+  RotateCcw,
 } from 'lucide-react';
 import { A2Z_STEPS, ALL_A2Z_PROBLEMS } from '../data/a2zCatalog';
 import { getPlaybookForProblem } from '../data/patternPlaybooks';
@@ -30,9 +31,11 @@ export function ProblemDrawer({
   onClose,
   isSolved,
   isStarred,
+  isNeedReview = false,
   note,
   onToggleSolved,
   onToggleStar,
+  onToggleNeedReview,
   onSaveNote,
   onLaunchVisualizer,
   onSelectProblem,
@@ -118,6 +121,21 @@ export function ProblemDrawer({
               </div>
 
               <div className="flex items-center gap-2">
+                {onToggleNeedReview && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleNeedReview(problem)}
+                    title="Add to Today’s 10-Min Brain Warmup (SM-2 spaced repetition)"
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      isNeedReview
+                        ? 'border-violet-400/50 bg-violet-500/20 text-violet-200'
+                        : 'border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{isNeedReview ? 'In Warmup' : 'Need Review'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onToggleStar(problem.id)}

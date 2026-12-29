@@ -14,6 +14,7 @@ import { A2Z_STEPS, ALL_A2Z_PROBLEMS, TOTAL_COUNTS, getLevelInfo } from '../data
 import { DIFFICULTY_STYLES } from '../data/problems';
 import { HeroLiveShowcase } from './HeroLiveShowcase';
 import { StudyHeatmap } from './StudyHeatmap';
+import { BrainWarmupCard } from './BrainWarmupCard';
 
 export function DashboardView({
   progress,
@@ -21,6 +22,8 @@ export function DashboardView({
   onOpenSheetFilter,
   onLaunchViz,
   onOpenProblemDrawer,
+  onOpenLogicTab,
+  onCompleteWarmup,
   onExport,
   onImport,
   onReset,
@@ -108,10 +111,10 @@ export function DashboardView({
               </button>
               <button
                 type="button"
-                onClick={() => onLaunchViz('logic')}
+                onClick={() => onOpenLogicTab?.('arcade')}
                 className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-4 py-2.5 text-[13px] font-semibold text-rose-200 hover:bg-rose-500/20 transition-colors"
               >
-                Logic Gym & Bug Hunter
+                Pattern Arcade & Bug Bosses
               </button>
               <button
                 type="button"
@@ -184,6 +187,15 @@ export function DashboardView({
           <div className="font-mono text-xs text-sky-400 mt-0.5">{nextLevel ? `${levelPct}% to ${nextLevel.name}` : 'MAX RANK'}</div>
         </div>
       </section>
+
+      {/* Today's 10-Min Brain Warmup (SM-2 Spaced Repetition) */}
+      <BrainWarmupCard
+        progress={progress}
+        onCompleteWarmup={onCompleteWarmup}
+        onOpenProblemDrawer={onOpenProblemDrawer}
+        onLaunchViz={onLaunchViz}
+        onOpenLogicTab={onOpenLogicTab}
+      />
 
       {/* 28-Day Study Consistency Heatmap */}
       <StudyHeatmap activity={progress.activity || {}} streak={progress.streak || 0} />

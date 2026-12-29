@@ -56,6 +56,7 @@ import {
 } from './visualizers/AdvancedPillarsB';
 import { HighlightedCode } from '../utils/syntaxHighlight';
 import { sfx } from '../utils/soundFx';
+import { AhaSliderPanel } from './AhaSliderPanel';
 
 function formatInputToText(problem, input) {
   if (problem.inputType === 'array' || problem.inputType === 'array-target') {
@@ -662,6 +663,9 @@ export function ProblemStage({
               </div>
             </div>
           </div>
+
+          {/* Brute -> Better -> Optimal "Aha!" Slider (12 flagship problems) */}
+          <AhaSliderPanel problemId={problem.id} />
 
           {/* Variables & State Watch Panel */}
           <div className="glass-card rounded-2xl p-4">

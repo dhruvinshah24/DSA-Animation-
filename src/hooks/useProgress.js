@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
+import { scheduleReviewItem, todayISO } from '../utils/sm2';
 
 const STORAGE_KEY = 'dsa_quest_progress_v2';
 const LEGACY_KEY = 'dsa_quest_progress_v1';
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => todayISO();
 
 const DEFAULT_PROGRESS = {
   concepts: {},
@@ -13,6 +14,9 @@ const DEFAULT_PROGRESS = {
   starred: {},  // revision bookmarks
   notes: {},    // personal notes per A2Z problem id
   activity: {}, // { 'YYYY-MM-DD': count } for Study Heatmap
+  reviewQueue: {},   // SM-2 spaced repetition weak spots
+  arcadeStats: { bestStreak: 0, totalCorrect: 0, totalPlayed: 0 },
+  defeatedBugs: {},  // { bossId: true }
   xp: 0,
   streak: 0,
   lastActiveDate: null,
@@ -84,6 +88,9 @@ export function useProgress() {
           starred: parsed.starred || {},
           notes: parsed.notes || {},
           activity: parsed.activity || {},
+          reviewQueue: parsed.reviewQueue || {},
+          arcadeStats: parsed.arcadeStats || { bestStreak: 0, totalCorrect: 0, totalPlayed: 0 },
+          defeatedBugs: parsed.defeatedBugs || {},
           xp: Number(parsed.xp) || 0,
           streak: Number(parsed.streak) || 0,
         };
@@ -197,6 +204,93 @@ export function useProgress() {
     setProgress(DEFAULT_PROGRESS);
   }, []);
 
+  const recordTrainerResult = useCallback(
+    ({ key, type, title, subtitle, correct, xpDelta = 0, nextStreak = 0, problemId = null, vizId = null, moduleId = null, bugId = null }) => {
+      setProgress((prev) => {
+        const prevQueue = prev.reviewQueue || {};
+        const meta = { key, type, title, subtitle, problemId, vizId, moduleId, bugId };
+        const nextRec = correct
+          ? (prevQueue[key] ? scheduleReviewItem(prevQueue[key], meta, 'good') : null)
+          : scheduleReviewItem(prevQueue[key], meta, 'miss');
+
+        const nextQueue = nextRec ? { ...prevQueue, [key]: nextRec } : prevQueue;
+        const nextDefeated = bugId && correct
+          ? { ...(prev.defeatedBugs || {}), [bugId]: true }
+          : prev.defeatedBugs || {};
+
+        let nextArcade = prev.arcadeStats || { bestStreak: 0, totalCorrect: 0, totalPlayed: 0 };
+        if (type === 'arcade') {
+          nextArcade = {
+            bestStreak: Math.max(nextArcade.bestStreak || 0, nextStreak || 0),
+            totalCorrect: (nextArcade.totalCorrect || 0) + (correct ? 1 : 0),
+            totalPlayed: (nextArcade.totalPlayed || 0) + 1,
+          };
+        }
+
+        return {
+          ...prev,
+          ...(correct ? updateStreak(prev) : {}),
+          reviewQueue: nextQueue,
+          defeatedBugs: nextDefeated,
+          arcadeStats: nextArcade,
+          xp: Math.max(0, (prev.xp || 0) + xpDelta),
+        };
+      });
+    },
+    []
+  );
+
+  const toggleNeedReview = useCallback((problem) => {
+    if (!problem?.id) return;
+    const key = `prob:${problem.id}`;
+    setProgress((prev) => {
+      const q = { ...(prev.reviewQueue || {}) };
+      const existing = q[key];
+      const today = todayStr();
+      if (existing && existing.dueDate <= today) {
+        delete q[key];
+      } else {
+        q[key] = scheduleReviewItem(existing, {
+          key,
+          type: 'problem',
+          title: problem.title,
+          subtitle: `Step ${problem.stepNum} · ${problem.pattern} · ${problem.difficulty}`,
+          problemId: problem.id,
+          vizId: problem.vizId || null,
+          moduleId: problem.moduleId || null,
+        }, 'miss');
+      }
+      return { ...prev, reviewQueue: q };
+    });
+  }, []);
+
+  const completeWarmupItem = useCallback((item, outcome = 'good') => {
+    if (!item?.key) return;
+    setProgress((prev) => {
+      const q = prev.reviewQueue || {};
+      const nextRec = scheduleReviewItem(
+        q[item.key],
+        {
+          key: item.key,
+          type: item.type || 'problem',
+          title: item.title,
+          subtitle: item.subtitle || '',
+          problemId: item.problemId || null,
+          vizId: item.vizId || null,
+          moduleId: item.moduleId || null,
+          bugId: item.bugId || null,
+        },
+        outcome
+      );
+      return {
+        ...prev,
+        ...updateStreak(prev),
+        reviewQueue: { ...q, [item.key]: nextRec },
+        xp: Math.max(0, (prev.xp || 0) + (outcome === 'good' ? 20 : 5)),
+      };
+    });
+  }, []);
+
   return {
     progress,
     toggleConcept,
@@ -204,6 +298,9 @@ export function useProgress() {
     toggleSolved,
     toggleStar,
     saveNote,
+    recordTrainerResult,
+    toggleNeedReview,
+    completeWarmupItem,
     exportProgress,
     importProgress,
     resetProgress,

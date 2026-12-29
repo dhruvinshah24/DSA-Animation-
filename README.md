@@ -14,7 +14,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 
 ## Features
 
-- **Overview Dashboard**: Live looping Hero Visualizer (Sorting, Binary Search, DP Cache), mastery ring, Easy/Medium/Hard progress bars, XP rank progression, **28-day Study Consistency Heatmap**, Daily Random Challenge Spinner, and JSON Backup/Restore.
+- **Overview Dashboard**: Live looping Hero Visualizer (Sorting, Binary Search, DP Cache), mastery ring, Easy/Medium/Hard progress bars, XP rank progression, **Today's 10-Min Brain Warmup** (SM-2 spaced repetition `1d → 3d → 7d → 14d` pulling from missed Pattern Arcade questions, failed Bug Bosses, and problems marked Need Review), **28-day Study Consistency Heatmap**, Daily Random Challenge Spinner, and JSON Backup/Restore.
 - **Foundations Academy (19 Interactive Labs)**: Hands-on animated playgrounds with analogies, logic breakdowns, Big-O tables, copyable C++/Java/Python patterns, common traps, and an interactive **Spot the Pattern** drill quiz:
   - 1D Arrays, 2D Arrays & Spiral Matrix (4-wall peeler)
   - Two Pointers, Sliding Window, Sorting Race (all 5 side-by-side), Binary Search (1–64 game)
@@ -29,6 +29,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 - **Step-by-Step Dry-Run Visualizer (44 Studio Problems)**:
   - Play, Pause, Step Forward/Back, Reset, timeline scrubber, speed slider (`0.5x`–`2x`), custom inputs with inline validation, live Variables & State watch, and synced **C++ / Java / Python** syntax-highlighted code
   - **Predict the Next Step Mode** pauses at decision points to quiz you before revealing the animation
+  - **Brute → Better → Optimal “Aha!” Slider** on 12 core interview problems with pulsing wasted/re-scan work visualization, op-count comparisons, and bottleneck reveal cards
   - **Shareable Deep Links** sync active visualizer, module, and language to URL query parameters
   - **Full Pillar Coverage**:
     - Basics & Math: Count Digits, Euclidean GCD, Frequency Hashing
@@ -44,7 +45,10 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
     - Graphs: Rotten Oranges (Multi-Source BFS), **Dijkstra's Shortest Path (Min-Heap + Distance Table)**, **Kahn's Topological Sort (DAG)**, **Disjoint Set Union (Path Compression & Rank)**
     - Dynamic Programming: Climbing Stairs, **0/1 Knapsack (with Backtracked Items)**, **LCS 2D Grid (with Reconstructed String)**
     - Tries & Strings: **Trie Insert / Search / StartsWith**, **KMP Pattern Matching (LPS Jump Table)**
-- **Logic Gym**: Bug Hunter (6 clickable buggy snippets), Constraint → Algorithm Decoder, Brute → Better → Optimal Ladder, and Edge-Case Armor checklist
+- **Active Logic Gym**:
+  - **Pattern Recognition Arcade (397-problem pool)**: Timed `15s` mode, constraint badges, 4 candidate patterns, combo streaks, XP saved to `localStorage`, Constraint Clues, and direct visualizer launch
+  - **“Break the Code” Edge-Case Boss Fights (15 bosses)**: Classic C++ (`5`), Java (`5`), and Python (`5`) Striver A2Z traps — defeat by clicking the buggy line OR picking the breaking test case, then step through the 3-frame break replay & 1-line fix
+  - **Constraint → Algorithm Decoder**, Brute → Optimal Ladders, and Edge-Case Armor checklist
 - **Live Code Arena (10 Runnable JS Challenges)**: In-browser editor with line-number gutter, `Tab` indent, `Ctrl+Enter` run shortcut, real test cases, runtime in `ms`, and `console.log` output
 - **Global Command Palette (`Ctrl+K` / `Cmd+K`)** & optional synthesized **Web Audio micro-SFX** with mute toggle
 
@@ -71,5 +75,5 @@ npm run preview
 
 ## Verification
 
-- **70/70 automated Node trace & integrity checks**: `0` failures, `0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links (`45` A2Z rows linked across `44` Studio Visualizers, `18` steps, `52` sections, `397` problems, `19` Foundation Labs)
+- **218/218 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `148/148` Trainer tests (Pattern Arcade across all `397` A2Z problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, SM-2 `1d → 3d → 7d → 14d` scheduling)
 - **GitHub Pages Auto-Deploy**: Configured via `.github/workflows/deploy.yml` and `base: '/DSA-Animation-/'` in `vite.config.js`

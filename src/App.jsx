@@ -35,6 +35,9 @@ export default function App() {
     toggleSolved,
     toggleStar,
     saveNote,
+    recordTrainerResult,
+    toggleNeedReview,
+    completeWarmupItem,
     exportProgress,
     importProgress,
     resetProgress,
@@ -45,6 +48,7 @@ export default function App() {
       const sp = new URLSearchParams(window.location.search);
       const view = sp.get('view');
       const prob = sp.get('problem');
+      const tab = sp.get('tab');
       const mod = sp.get('module') || (prob && PROBLEMS[prob]?.moduleId) || 'sorting';
       return {
         view: ['dashboard', 'foundations', 'logic', 'sheet', 'arena', 'lab', 'studio'].includes(view)
@@ -52,9 +56,10 @@ export default function App() {
           : 'dashboard',
         mod: MODULES.some((m) => m.id === mod) ? mod : 'sorting',
         prob: prob && PROBLEMS[prob] ? prob : 'bubble-sort',
+        logicTab: ['arcade', 'bugs', 'decoder'].includes(tab) ? tab : 'arcade',
       };
     } catch {
-      return { view: 'dashboard', mod: 'sorting', prob: 'bubble-sort' };
+      return { view: 'dashboard', mod: 'sorting', prob: 'bubble-sort', logicTab: 'arcade' };
     }
   })();
 
@@ -62,6 +67,8 @@ export default function App() {
   const [activeModuleId, setActiveModuleId] = useState(initialParams.mod);
   const [activeProblemId, setActiveProblemId] = useState(initialParams.prob);
   const [activeFoundationId, setActiveFoundationId] = useState('1d-array');
+  const [logicTab, setLogicTab] = useState(initialParams.logicTab);
+  const [logicBossId, setLogicBossId] = useState(null);
   const [sheetStepId, setSheetStepId] = useState(null);
   const [sheetFilter, setSheetFilter] = useState('all');
   const [searchTrigger] = useState(0);
@@ -121,9 +128,20 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenLogicTab = (tab = 'arcade', bossId = null) => {
+    setLogicTab(tab);
+    setLogicBossId(bossId);
+    setActiveView('logic');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handlePaletteNavigate = (action) => {
     if (action.type === 'view') {
       setActiveView(action.view);
+    } else if (action.type === 'logicTab') {
+      setLogicTab(action.tab);
+      setLogicBossId(null);
+      setActiveView('logic');
     } else if (action.type === 'foundation') {
       setActiveFoundationId(action.id);
       setActiveView('foundations');
@@ -163,6 +181,8 @@ export default function App() {
                     onOpenSheetFilter={handleOpenSheetFilter}
                     onLaunchViz={handleLaunchViz}
                     onOpenProblemDrawer={setDrawerProblem}
+                    onOpenLogicTab={handleOpenLogicTab}
+                    onCompleteWarmup={completeWarmupItem}
                     onExport={exportProgress}
                     onImport={importProgress}
                     onReset={resetProgress}
@@ -184,7 +204,14 @@ export default function App() {
 
               {activeView === 'logic' && (
                 <motion.div key="logic" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <LogicGymView />
+                  <LogicGymView
+                    progress={progress}
+                    initialTab={logicTab}
+                    initialBossId={logicBossId}
+                    onRecordResult={recordTrainerResult}
+                    onLaunchViz={handleLaunchViz}
+                    onOpenProblemDrawer={setDrawerProblem}
+                  />
                 </motion.div>
               )}
 
@@ -273,9 +300,11 @@ export default function App() {
               onClose={() => setDrawerProblem(null)}
               isSolved={Boolean(progress.solved[drawerProblem.id])}
               isStarred={Boolean(progress.starred[drawerProblem.id])}
+              isNeedReview={Boolean(progress.reviewQueue?.[`prob:${drawerProblem.id}`])}
               note={progress.notes[drawerProblem.id] || ''}
               onToggleSolved={toggleSolved}
               onToggleStar={toggleStar}
+              onToggleNeedReview={toggleNeedReview}
               onSaveNote={saveNote}
               onLaunchVisualizer={(modId, vizId) => handleLaunchViz('studio', modId, vizId)}
               onSelectProblem={setDrawerProblem}
