@@ -76,8 +76,8 @@ export const A2Z_PART_2 = [
         name: '8.2 Interview Problems',
         items: [
           ['s8-i1', 'Min Bit Flips to Convert A to B', 'Easy', 'XOR', 'O(log n)', 'O(1)', 'Count set bits in (A ^ B) — XOR flags every differing position!'],
-          ['s8-i2', 'Find Number Appearing Odd Times', 'Easy', 'XOR', 'O(n)', 'O(1)', 'XOR all elements together; even counts cancel out completely.'],
-          ['s8-i3', 'Power Set Using Bitmasks', 'Medium', 'Bitmask', 'O(n·2ⁿ)', 'O(1)', 'Loop mask from 0 to (1<<n)−1; include arr[i] if bit i is set.'],
+          ['s8-i2', 'Find Number Appearing Odd Times', 'Easy', 'XOR', 'O(n)', 'O(1)', 'XOR all elements together; even counts cancel out completely.', 'single-xor'],
+          ['s8-i3', 'Power Set Using Bitmasks', 'Medium', 'Bitmask', 'O(n·2ⁿ)', 'O(1)', 'Loop mask from 0 to (1<<n)−1; include arr[i] if bit i is set.', 'bitmask-subsets'],
           ['s8-i4', 'XOR of Numbers in Range [L, R]', 'Easy', 'XOR Pattern', 'O(1)', 'O(1)', 'xor(1..n) repeats every 4: [n, 1, n+1, 0]. Answer = xor(R) ^ xor(L−1)!'],
           ['s8-i5', 'Two Numbers Appearing Odd Times', 'Medium', 'XOR Bucket', 'O(n)', 'O(1)', 'Grab rightmost set bit of totalXor to split array into 2 buckets, XOR each!'],
         ],
@@ -249,7 +249,7 @@ export const A2Z_PART_2 = [
       {
         name: '12.2 Medium & Hard Problems',
         items: [
-          ['s12-m1', 'N Meetings in One Room', 'Easy', 'Interval Greedy', 'O(n log n)', 'O(n)', 'Sort by END time ascending — finishing earlier frees the room fastest!'],
+          ['s12-m1', 'N Meetings in One Room', 'Easy', 'Interval Greedy', 'O(n log n)', 'O(n)', 'Sort by END time ascending — finishing earlier frees the room fastest!', 'n-meetings'],
           ['s12-m2', 'Jump Game I', 'Medium', 'Farthest Reach', 'O(n)', 'O(1)', 'Track maxReach; if i > maxReach you are permanently stuck!'],
           ['s12-m3', 'Jump Game II (Min Jumps)', 'Medium', 'BFS Window', 'O(n)', 'O(1)', 'Treat current jump as a level [0..currEnd]; increment jumps when crossing currEnd.'],
           ['s12-m4', 'Minimum Platforms Required', 'Medium', 'Sweep Line', 'O(n log n)', 'O(1)', 'Sort arrivals & departures separately; +1 on arrive, −1 on depart!'],

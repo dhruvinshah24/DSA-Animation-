@@ -42,7 +42,7 @@ export const A2Z_PART_3 = [
         name: '13.3 Hard Problems',
         items: [
           ['s13-h1', 'Root to Node Path', 'Medium', 'Backtracking', 'O(n)', 'O(H)', 'Push node, return true if target found left/right, else pop!'],
-          ['s13-h2', 'Lowest Common Ancestor (LCA)', 'Medium', 'DFS', 'O(n)', 'O(H)', 'If both left & right return non-null, current node is the LCA!'],
+          ['s13-h2', 'Lowest Common Ancestor (LCA)', 'Medium', 'DFS', 'O(n)', 'O(H)', 'If both left & right return non-null, current node is the LCA!', 'tree-lca'],
           ['s13-h3', 'Maximum Width of Binary Tree', 'Medium', 'Indexed BFS', 'O(n)', 'O(W)', 'Normalize indices per level (idx − levelMin) to avoid 2⁶⁴ overflow!'],
           ['s13-h4', 'Children Sum Property', 'Medium', 'DFS', 'O(n)', 'O(H)', 'Push larger root value down before recursing, pull child sum back up!'],
           ['s13-h5', 'All Nodes at Distance K', 'Medium', 'Parent Map + BFS', 'O(n)', 'O(n)', 'Build parent map to turn tree into undirected graph, then run BFS radius K!'],
@@ -80,7 +80,7 @@ export const A2Z_PART_3 = [
           ['s14-p1', 'Insert a Node in BST', 'Medium', 'BST', 'O(H)', 'O(1)', 'Walk down to the matching null leaf slot and attach directly.'],
           ['s14-p2', 'Delete a Node in BST', 'Medium', 'BST', 'O(H)', 'O(1)', 'Attach deleted node’s right subtree onto its left subtree’s rightmost node!'],
           ['s14-p3', 'Kth Smallest / Largest Element in BST', 'Medium', 'Inorder', 'O(H+k)', 'O(H)', 'Inorder visits BST strictly sorted — stop right on the kth pop!'],
-          ['s14-p4', 'Validate Binary Search Tree', 'Medium', 'Range Bounds', 'O(n)', 'O(H)', 'Pass (minVal, maxVal) down — never compare only against parent!'],
+          ['s14-p4', 'Validate Binary Search Tree', 'Medium', 'Range Bounds', 'O(n)', 'O(H)', 'Pass (minVal, maxVal) down — never compare only against parent!', 'bst-validate'],
           ['s14-p5', 'LCA in a BST', 'Easy', 'BST', 'O(H)', 'O(1)', 'First node where p and q split to opposite sides IS the LCA!'],
           ['s14-p6', 'Construct BST from Preorder Traversal', 'Medium', 'Upper Bound', 'O(n)', 'O(H)', 'Pass upperBound down recursion — O(n) single sweep!'],
           ['s14-p7', 'Inorder Successor / Predecessor in BST', 'Medium', 'BST', 'O(H)', 'O(1)', 'Keep best successor whenever root.val > key and move left.'],
@@ -125,7 +125,7 @@ export const A2Z_PART_3 = [
         name: '15.2 Topological Sort & DAGs',
         items: [
           ['s15-to1', 'Topological Sort (DFS Stack)', 'Medium', 'Topo Sort', 'O(V+E)', 'O(V)', 'Push node onto stack AFTER all outgoing DFS calls return, then reverse!'],
-          ['s15-to2', 'Kahn’s Algorithm (BFS Indegree)', 'Medium', 'Topo BFS', 'O(V+E)', 'O(V)', 'Start with indegree==0 nodes; decrement neighbors on pop. Len < V = CYCLE!'],
+          ['s15-to2', 'Kahn’s Algorithm (BFS Indegree)', 'Medium', 'Topo BFS', 'O(V+E)', 'O(V)', 'Start with indegree==0 nodes; decrement neighbors on pop. Len < V = CYCLE!', 'kahn-topo'],
           ['s15-to3', 'Course Schedule I & II', 'Medium', 'Kahn’s', 'O(V+E)', 'O(V)', 'Pure cycle detection & topological ordering via Kahn’s BFS!'],
           ['s15-to4', 'Find Eventual Safe States', 'Medium', 'Reverse Kahn', 'O(V+E)', 'O(V)', 'Reverse all edges and run Kahn’s BFS from terminal nodes!'],
           ['s15-to5', 'Alien Dictionary', 'Hard', 'Topo Sort', 'O(N·L)', 'O(1)', 'Compare adjacent words to draw directed edge on FIRST differing char!'],
@@ -151,7 +151,7 @@ export const A2Z_PART_3 = [
         name: '15.4 MST, Disjoint Set (DSU) & Bridges',
         items: [
           ['s15-d1', 'Prim’s Algorithm (MST)', 'Medium', 'Min-Heap', 'O(E log V)', 'O(V)', 'Grow tree greedily picking cheapest unvisited crossing edge.'],
-          ['s15-d2', 'Disjoint Set Union (Path Comp + Rank)', 'Medium', 'DSU', 'O(α(n))', 'O(n)', 'Near O(1) findParent() & unionBySize() — ultimate connectivity tool!'],
+          ['s15-d2', 'Disjoint Set Union (Path Comp + Rank)', 'Medium', 'DSU', 'O(α(n))', 'O(n)', 'Near O(1) findParent() & unionBySize() — ultimate connectivity tool!', 'dsu-union-find'],
           ['s15-d3', 'Kruskal’s Algorithm (MST)', 'Medium', 'DSU + Sort', 'O(E log E)', 'O(V)', 'Sort edges by weight; unite u,v whenever find(u) != find(v)!'],
           ['s15-d4', 'Accounts Merge / Make Network Connected', 'Medium', 'DSU', 'O(N·α(N))', 'O(N)', 'Unite indices sharing an email; count distinct roots!'],
           ['s15-d4b', 'Most Stones Removed (Same Row or Col)', 'Medium', 'DSU', 'O(N·α(N))', 'O(N)', 'Union each stone’s row node with its column offset node; answer = stones − components!'],
@@ -264,7 +264,7 @@ export const A2Z_PART_3 = [
       {
         name: '17.1 Theory & Hard Problems',
         items: [
-          ['s17-1', 'Implement Trie (Insert, Search, StartsWith)', 'Medium', 'Trie', 'O(L)', 'O(Σ)', 'Each node holds 26 children pointers + isEnd boolean flag.'],
+          ['s17-1', 'Implement Trie (Insert, Search, StartsWith)', 'Medium', 'Trie', 'O(L)', 'O(Σ)', 'Each node holds 26 children pointers + isEnd boolean flag.', 'trie-ops'],
           ['s17-2', 'Implement Trie II (Count Words & Prefix)', 'Medium', 'Trie', 'O(L)', 'O(Σ)', 'Track cntPrefix and cntEndsWith integers for instant erase/count queries!'],
           ['s17-3', 'Longest Word with All Prefixes', 'Medium', 'Trie', 'O(N·L)', 'O(Σ)', 'Keep word only if EVERY node along its path has isEnd == true.'],
           ['s17-4', 'Count Distinct Substrings', 'Medium', 'Trie', 'O(n²)', 'O(n²)', 'Insert every suffix into a Trie; count new nodes created + 1 (empty)!'],
@@ -291,7 +291,7 @@ export const A2Z_PART_3 = [
           ['s18-2', 'Count and Say', 'Medium', 'Simulation', 'O(n·L)', 'O(L)', 'Run-length encode each previous term into "count + digit".'],
           ['s18-3', 'Rabin-Karp Rolling Hash', 'Hard', 'Hashing', 'O(n+m) avg', 'O(1)', 'Slide polynomial hash window in O(1); verify exact string only on hash match!'],
           ['s18-4', 'Z-Function Pattern Matching', 'Hard', 'Z-Algo', 'O(n+m)', 'O(n+m)', 'Build Z-array on (pattern + "$" + text); match wherever Z[i] == |pattern|!'],
-          ['s18-5', 'KMP Algorithm (LPS Array)', 'Hard', 'KMP', 'O(n+m)', 'O(m)', 'Precompute Longest Proper Prefix=Suffix so text pointer NEVER walks backward!'],
+          ['s18-5', 'KMP Algorithm (LPS Array)', 'Hard', 'KMP', 'O(n+m)', 'O(m)', 'Precompute Longest Proper Prefix=Suffix so text pointer NEVER walks backward!', 'kmp-lps'],
           ['s18-6', 'Shortest Palindrome (Front Insert)', 'Hard', 'KMP LPS', 'O(n)', 'O(n)', 'Run LPS on (s + "#" + reverse(s)) to find longest palindromic prefix!'],
           ['s18-7', 'Longest Happy Prefix', 'Hard', 'KMP LPS', 'O(n)', 'O(n)', 'Literally the final cell lps[n − 1] of KMP’s prefix table!'],
           ['s18-8', 'Repeated String Match', 'Medium', 'Rabin-Karp / KMP', 'O(n+m)', 'O(n+m)', 'Repeat A enough times to cover |B| (plus 1 extra wrap) and run KMP/Rabin-Karp!'],

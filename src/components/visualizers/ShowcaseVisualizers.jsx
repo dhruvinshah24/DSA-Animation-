@@ -91,14 +91,15 @@ export function RainwaterVisualizer({ step }) {
   );
 }
 
-// ── LCS 2D DP GRID (Animated emerald diagonal matches!) ──────────────────────
+// ── LCS 2D DP GRID (Animated emerald diagonal matches + string backtrack!) ───
 export function LCSGridVisualizer({ step }) {
   if (!step || !Array.isArray(step.dp)) return null;
-  const { s1 = '', s2 = '', dp = [], active = null, match = false } = step;
+  const { s1 = '', s2 = '', dp = [], active = null, match = false, path = [], lcsStr = '' } = step;
+  const onPath = (r, c) => path.some(([pr, pc]) => pr === r && pc === c);
 
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-[#070a11] p-5 overflow-x-auto">
-      <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 text-center mb-3">
+    <div className="rounded-2xl border border-white/[0.08] bg-[#070a11] p-5 overflow-x-auto space-y-3">
+      <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 text-center">
         Match → <span className="text-emerald-300">1 + diagonal</span> · Mismatch → <span className="text-sky-300">max(up, left)</span>
       </div>
       <table className="mx-auto border-collapse font-mono text-xs">
@@ -130,6 +131,7 @@ export function LCSGridVisualizer({ step }) {
               </th>
               {row.map((val, j) => {
                 const isAct = active && active[0] === i && active[1] === j;
+                const isBack = onPath(i, j);
                 const isDiag = active && match && i === active[0] - 1 && j === active[1] - 1;
                 const isRef =
                   active &&
@@ -140,7 +142,9 @@ export function LCSGridVisualizer({ step }) {
                   <td
                     key={j}
                     className={`h-10 w-10 text-center border border-white/[0.08] font-bold transition-all ${
-                      isAct
+                      isBack
+                        ? 'bg-emerald-500/35 border-emerald-400 text-white shadow-[0_0_12px_rgba(52,211,153,0.3)]'
+                        : isAct
                         ? match
                           ? 'bg-emerald-500/35 border-emerald-400 text-white scale-105'
                           : 'bg-sky-500/30 border-sky-400 text-white scale-105'
@@ -161,6 +165,13 @@ export function LCSGridVisualizer({ step }) {
           ))}
         </tbody>
       </table>
+      {lcsStr && (
+        <div className="text-center font-mono text-xs">
+          <span className="inline-block rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 font-bold text-emerald-200">
+            Reconstructed LCS: "{lcsStr}" (length {lcsStr.length})
+          </span>
+        </div>
+      )}
     </div>
   );
 }

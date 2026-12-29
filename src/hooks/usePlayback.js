@@ -15,6 +15,10 @@ export function usePlayback(totalSteps, { onReachEnd } = {}) {
     reachedEndRef.current = false;
   }, []);
 
+  const pause = useCallback(() => {
+    setIsPlaying(false);
+  }, []);
+
   const stepForward = useCallback(() => {
     setIsPlaying(false);
     setStepIndex((prev) => Math.min(maxIndex, prev + 1));
@@ -104,6 +108,7 @@ export function usePlayback(totalSteps, { onReachEnd } = {}) {
     isPlaying,
     speed,
     setSpeed,
+    pause,
     togglePlay,
     stepForward,
     stepBack,

@@ -13,6 +13,8 @@ import {
   Check,
   Terminal,
   SlidersHorizontal,
+  Brain,
+  Share2,
 } from 'lucide-react';
 import { PROBLEMS, DIFFICULTY_STYLES } from '../data/problems';
 import { buildTrace } from '../engine/getTrace';
@@ -31,12 +33,27 @@ import {
   LinkedListCycleVisualizer,
   TreeTraversalVisualizer,
   DPStairsVisualizer,
-  DPKnapsackVisualizer,
 } from './visualizers/ExtraVisualizers';
 import { SlidingWindowVisualizer } from './visualizers/ExtraPlaygrounds';
 import { RainwaterVisualizer, LCSGridVisualizer } from './visualizers/ShowcaseVisualizers';
 import { ContainerWaterVisualizer } from './visualizers/MoreShowcases';
 import { RottenOrangesVisualizer, MergeIntervalsVisualizer } from './visualizers/GraphIntervalVisualizers';
+import {
+  SingleXorVisualizer,
+  BitmaskSubsetsVisualizer,
+  NMeetingsVisualizer,
+  LRUOpsVisualizer,
+  LCAVisualizer,
+  BSTValidateVisualizer,
+} from './visualizers/AdvancedPillarsA';
+import {
+  DijkstraVisualizer,
+  KahnVisualizer,
+  DSUVisualizer,
+  KnapsackFullVisualizer,
+  TrieVisualizer,
+  KMPVisualizer,
+} from './visualizers/AdvancedPillarsB';
 import { HighlightedCode } from '../utils/syntaxHighlight';
 import { sfx } from '../utils/soundFx';
 
@@ -78,7 +95,7 @@ function renderVisualizer(problem, step) {
     case 'dp-stairs':
       return <DPStairsVisualizer step={step} />;
     case 'dp-knapsack':
-      return <DPKnapsackVisualizer step={step} />;
+      return <KnapsackFullVisualizer step={step} />;
     case 'sliding-window':
       return <SlidingWindowVisualizer step={step} />;
     case 'rainwater':
@@ -91,6 +108,28 @@ function renderVisualizer(problem, step) {
       return <RottenOrangesVisualizer step={step} />;
     case 'merge-intervals':
       return <MergeIntervalsVisualizer step={step} />;
+    case 'single-xor':
+      return <SingleXorVisualizer step={step} />;
+    case 'bitmask-subsets':
+      return <BitmaskSubsetsVisualizer step={step} />;
+    case 'n-meetings':
+      return <NMeetingsVisualizer step={step} />;
+    case 'lru-ops':
+      return <LRUOpsVisualizer step={step} />;
+    case 'tree-lca':
+      return <LCAVisualizer step={step} />;
+    case 'bst-validate':
+      return <BSTValidateVisualizer step={step} />;
+    case 'dijkstra':
+      return <DijkstraVisualizer step={step} />;
+    case 'kahn-topo':
+      return <KahnVisualizer step={step} />;
+    case 'dsu-union-find':
+      return <DSUVisualizer step={step} />;
+    case 'trie-ops':
+      return <TrieVisualizer step={step} />;
+    case 'kmp-lps':
+      return <KMPVisualizer step={step} />;
     default:
       return <ArrayCellsVisualizer step={step} />;
   }
@@ -108,9 +147,19 @@ export function ProblemStage({
   const [rawText, setRawText] = useState(() => formatInputToText(problem, problem.defaultInput));
   const [targetText, setTargetText] = useState(() => String(problem.defaultInput?.target ?? ''));
   const [inputError, setInputError] = useState('');
-  const [lang, setLang] = useState('cpp');
+  const [lang, setLang] = useState(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      return ['cpp', 'java', 'python'].includes(q) ? q : 'cpp';
+    } catch {
+      return 'cpp';
+    }
+  });
   const [rightTab, setRightTab] = useState('code');
   const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [predictMode, setPredictMode] = useState(false);
+  const [pickedChoice, setPickedChoice] = useState(null);
 
   // Sync defaults when switching problem
   useEffect(() => {
@@ -118,7 +167,22 @@ export function ProblemStage({
     setRawText(formatInputToText(problem, problem.defaultInput));
     setTargetText(String(problem.defaultInput?.target ?? ''));
     setInputError('');
+    setPickedChoice(null);
   }, [problem]);
+
+  // Keep shareable URL query params updated
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', 'studio');
+      url.searchParams.set('module', problem.moduleId || module.id);
+      url.searchParams.set('problem', problem.id);
+      url.searchParams.set('lang', lang);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, [problem.id, problem.moduleId, module.id, lang]);
 
   const trace = useMemo(() => buildTrace(problem, inputState), [problem, inputState]);
 
@@ -128,6 +192,66 @@ export function ProblemStage({
 
   const playback = usePlayback(trace.length, { onReachEnd: handleFinish });
   const currentStep = trace[playback.stepIndex] || trace[0];
+
+  // Clear prediction choice whenever step moves
+  useEffect(() => {
+    setPickedChoice(null);
+  }, [playback.stepIndex]);
+
+  // Smart fallback prediction prompt for any step in sorting/array visualizers
+  const activeDecision = useMemo(() => {
+    if (!predictMode || !currentStep || currentStep.isDone) return null;
+    if (
+      currentStep.decision &&
+      typeof currentStep.decision === 'object' &&
+      Array.isArray(currentStep.decision.options)
+    ) {
+      return currentStep.decision;
+    }
+    if (currentStep.decision === 'pick' || currentStep.decision === 'skip') {
+      const ans = currentStep.decision === 'pick' ? 'Pick item' : 'Skip item';
+      return {
+        question: 'For this DP cell (i, w), should we pick or skip the current item?',
+        options: ['Pick item', 'Skip item'],
+        answer: ans,
+        reason: currentStep.message,
+      };
+    }
+    if (currentStep.swapping?.length === 2 && playback.stepIndex > 0) {
+      return {
+        question: 'On this highlighted pair, what operation happens?',
+        options: ['Swap / Shift values', 'Skip & keep order', 'Return immediately'],
+        answer: 'Swap / Shift values',
+        reason: 'The highlighted elements are out of order, so the algorithm swaps/shifts them to restore the invariant.',
+      };
+    }
+    if (currentStep.comparing?.length === 2 && playback.stepIndex % 2 === 1) {
+      return {
+        question: 'What is the algorithm doing at this step?',
+        options: ['Comparing two elements', 'Allocating a new array', 'Exiting the loop'],
+        answer: 'Comparing two elements',
+        reason: 'Amber bars mark an active comparison used to decide the next swap or boundary move.',
+      };
+    }
+    return null;
+  }, [predictMode, currentStep, playback.stepIndex]);
+
+  // Auto-pause on Predict Mode decision prompts so the learner can answer
+  useEffect(() => {
+    if (predictMode && activeDecision && !pickedChoice && playback.isPlaying) {
+      playback.pause();
+    }
+  }, [predictMode, activeDecision, pickedChoice, playback.isPlaying, playback.pause]);
+
+  const handleShareLink = () => {
+    try {
+      navigator.clipboard.writeText(window.location.href);
+      setShared(true);
+      setTimeout(() => setShared(false), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
 
   const isMastered = Boolean(progress.problems[problem.id]);
   const codeLines = (problem.code[lang] || problem.code.cpp).split('\n');
@@ -148,6 +272,10 @@ export function ProblemStage({
           setInputError('Enter valid comma-separated numbers (e.g. 5, 2, 9, 1).');
           return;
         }
+        if (problem.id === 'bitmask-subsets' && nums.length > 4) {
+          setInputError('Please keep Power Set arrays to 4 items or fewer (max 16 subsets).');
+          return;
+        }
         if (nums.length > 12) {
           setInputError('Please keep arrays to 12 items or fewer for crisp animation.');
           return;
@@ -165,24 +293,34 @@ export function ProblemStage({
       } else if (problem.inputType === 'pair-string') {
         const parts = rawText.split(',').map((s) => s.trim().toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean);
         if (parts.length < 2) {
-          setInputError('Enter two words separated by a comma (e.g. abcde, ace).');
+          setInputError(
+            problem.id === 'kmp-lps'
+              ? 'Enter text and pattern separated by a comma (e.g. ababcabcabababd, ababd).'
+              : 'Enter two words separated by a comma (e.g. abcde, ace).'
+          );
           return;
         }
-        setInputState({ str: `${parts[0].slice(0, 7)}, ${parts[1].slice(0, 7)}` });
+        const maxA = problem.id === 'kmp-lps' ? 20 : 7;
+        const maxB = problem.id === 'kmp-lps' ? 10 : 7;
+        setInputState({ str: `${parts[0].slice(0, maxA)}, ${parts[1].slice(0, maxB)}` });
       } else if (problem.inputType === 'string') {
         const cleaned =
           problem.id === 'valid-parentheses'
             ? rawText.replace(/[^()[\]{}]/g, '')
+            : problem.id === 'trie-ops'
+            ? rawText.toLowerCase().replace(/[^a-z]/g, '')
             : rawText.trim();
         if (!cleaned) {
           setInputError(
             problem.id === 'valid-parentheses'
               ? 'Enter bracket characters like {[()]} or ([)]'
+              : problem.id === 'trie-ops'
+              ? 'Enter lowercase letters only (e.g. app, apple, axe).'
               : 'Enter a non-empty string like abcabcbb'
           );
           return;
         }
-        setInputState({ str: cleaned.slice(0, 14) });
+        setInputState({ str: cleaned.slice(0, problem.id === 'trie-ops' ? 10 : 14) });
       } else if (problem.inputType === 'single-number') {
         const n = Math.floor(Number(rawText));
         if (!Number.isFinite(n)) {
@@ -287,18 +425,45 @@ export function ProblemStage({
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onToggleProblem(problem.id, problem.difficulty)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
-                  isMastered
-                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                    : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
-                }`}
-              >
-                <CheckCircle2 className={`h-3.5 w-3.5 ${isMastered ? 'text-emerald-400' : 'text-slate-400'}`} />
-                {isMastered ? 'Mastered' : 'Mark Done'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPredictMode((m) => !m);
+                    setPickedChoice(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
+                    predictMode
+                      ? 'bg-violet-500/20 border-violet-400/60 text-violet-200'
+                      : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                  }`}
+                  title="Pause at key decisions and test your intuition"
+                >
+                  <Brain className="h-3.5 w-3.5" />
+                  {predictMode ? 'Predict: ON' : 'Predict Mode'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShareLink}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition-colors"
+                  title="Copy shareable deep link"
+                >
+                  {shared ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Share2 className="h-3.5 w-3.5" />}
+                  {shared ? 'Link Copied' : 'Share'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleProblem(problem.id, problem.difficulty)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
+                    isMastered
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  <CheckCircle2 className={`h-3.5 w-3.5 ${isMastered ? 'text-emerald-400' : 'text-slate-400'}`} />
+                  {isMastered ? 'Mastered' : 'Mark Done'}
+                </button>
+              </div>
             </div>
 
             {/* Presets + Custom Input */}
@@ -356,6 +521,48 @@ export function ProblemStage({
 
             {/* Animated Dry-Run Canvas */}
             <div className="pt-1">{renderVisualizer(problem, currentStep)}</div>
+
+            {/* Predict-the-Next-Step Interactive Card */}
+            {activeDecision && (
+              <div className="rounded-2xl border border-violet-400/40 bg-violet-500/10 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-violet-200">
+                  <Brain className="h-4 w-4" /> Predict the Step: {activeDecision.question}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {activeDecision.options.map((opt) => {
+                    const isSel = pickedChoice === opt;
+                    const isAns = opt === activeDecision.answer;
+                    let cls = 'border-white/15 bg-slate-950/70 text-slate-200 hover:border-violet-400';
+                    if (pickedChoice) {
+                      if (isAns) cls = 'border-emerald-400 bg-emerald-500/20 text-emerald-100';
+                      else if (isSel) cls = 'border-rose-400 bg-rose-500/20 text-rose-100';
+                      else cls = 'border-white/10 bg-slate-950/40 text-slate-500';
+                    }
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          if (pickedChoice) return;
+                          setPickedChoice(opt);
+                          if (opt === activeDecision.answer) sfx.success();
+                          else sfx.error();
+                        }}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${cls}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+                {pickedChoice && (
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    <strong>{pickedChoice === activeDecision.answer ? 'Correct! ' : `Answer: ${activeDecision.answer}. `}</strong>
+                    {activeDecision.reason}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Step Narration Banner */}
             <div

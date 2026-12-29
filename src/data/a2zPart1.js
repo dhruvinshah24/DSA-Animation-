@@ -124,7 +124,7 @@ export const A2Z_PART_1 = [
           ['s3-e9', 'Union of Two Sorted Arrays', 'Easy', 'Two Pointers', 'O(n+m)', 'O(n+m)', 'Merge-style two pointers pushing only if result.back() != value.'],
           ['s3-e10', 'Find Missing Number (XOR / Sum)', 'Easy', 'Bit / Math', 'O(n)', 'O(1)', 'XOR all indices 0..n with all values — duplicates vanish, missing survives!'],
           ['s3-e11', 'Max Consecutive Ones', 'Easy', 'Linear Scan', 'O(n)', 'O(1)', 'Increment streak on 1, reset streak = 0 on 0, update maxStreak.'],
-          ['s3-e12', 'Single Number (Appears Once)', 'Easy', 'XOR', 'O(n)', 'O(1)', 'a ^ a = 0 and a ^ 0 = a. XOR entire array to isolate the lone number!'],
+          ['s3-e12', 'Single Number (Appears Once)', 'Easy', 'XOR', 'O(n)', 'O(1)', 'a ^ a = 0 and a ^ 0 = a. XOR entire array to isolate the lone number!', 'single-xor'],
           ['s3-e13', 'Longest Subarray with Sum K (Positives)', 'Easy', 'Sliding Window', 'O(n)', 'O(1)', 'Expand right; while sum > k shrink left. Monotonic only for non-negatives!'],
           ['s3-e14', 'Longest Subarray with Sum K (+ and −)', 'Medium', 'Prefix Sum + Map', 'O(n)', 'O(n)', 'Store FIRST index of each prefixSum so (currSum − k) maximizes length!'],
         ],

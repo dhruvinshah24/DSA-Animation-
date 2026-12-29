@@ -27,7 +27,7 @@ export const MODULES = [
       { op: 'Nested Pairs', time: 'O(n²)', space: 'O(1)', level: 'bad', note: 'Every pair compared' },
     ],
     playgroundType: 'basics',
-    problemIds: ['count-digits', 'gcd-euclid', 'frequency-hash'],
+    problemIds: ['count-digits', 'gcd-euclid', 'frequency-hash', 'single-xor', 'bitmask-subsets', 'trie-ops'],
   },
   {
     id: 'sorting',
@@ -87,7 +87,7 @@ export const MODULES = [
       { op: 'Brute Force Pairs', time: 'O(n²)', space: 'O(1)', level: 'bad', note: 'Checks every combo' },
     ],
     playgroundType: 'arrays',
-    problemIds: ['largest-element', 'two-sum', 'kadanes-algo', 'dutch-national-flag', 'majority-element', 'longest-unique-substr', 'three-sum', 'container-water', 'merge-intervals'],
+    problemIds: ['largest-element', 'two-sum', 'kadanes-algo', 'dutch-national-flag', 'majority-element', 'longest-unique-substr', 'three-sum', 'container-water', 'merge-intervals', 'n-meetings', 'kmp-lps'],
   },
   {
     id: 'binary-search',
@@ -127,7 +127,7 @@ export const MODULES = [
     subtitle: 'Insert/Delete, Reverse & Cycle Detection',
     icon: 'Link2',
     accent: 'rose',
-    isFullyAnimated: false,
+    isFullyAnimated: true,
     analogy: {
       emoji: '🗺️',
       title: 'A treasure hunt with paper clues',
@@ -147,7 +147,7 @@ export const MODULES = [
       { op: 'Cycle Detection', time: 'O(n)', space: 'O(1)', level: 'good', note: 'Slow & fast runners' },
     ],
     playgroundType: 'linked-list',
-    problemIds: ['reverse-ll', 'detect-cycle-ll'],
+    problemIds: ['reverse-ll', 'detect-cycle-ll', 'lru-cache'],
   },
   {
     id: 'stacks-queues',
@@ -177,7 +177,7 @@ export const MODULES = [
       { op: 'Next Greater Elem', time: 'O(n)', space: 'O(n)', level: 'good', note: 'Monotonic stack trick' },
     ],
     playgroundType: 'stack-queue',
-    problemIds: ['valid-parentheses', 'next-greater-element', 'lru-cache', 'trapping-rainwater'],
+    problemIds: ['valid-parentheses', 'next-greater-element', 'trapping-rainwater'],
   },
   {
     id: 'trees-graphs',
@@ -187,7 +187,7 @@ export const MODULES = [
     subtitle: 'BFS, DFS, Tree Height & Dijkstra’s',
     icon: 'GitFork',
     accent: 'emerald',
-    isFullyAnimated: false,
+    isFullyAnimated: true,
     analogy: {
       emoji: '🌳',
       title: 'Family trees & city subway maps',
@@ -207,7 +207,7 @@ export const MODULES = [
       { op: 'Dijkstra (Heap)', time: 'O(E log V)', space: 'O(V)', level: 'good', note: 'Greedy shortest path' },
     ],
     playgroundType: 'trees-graphs',
-    problemIds: ['tree-bfs', 'tree-height', 'rotten-oranges', 'dijkstra-overview'],
+    problemIds: ['tree-bfs', 'tree-height', 'tree-lca', 'bst-validate', 'rotten-oranges', 'dijkstra-overview', 'kahn-topo', 'dsu-union-find'],
   },
   {
     id: 'dp',
@@ -217,7 +217,7 @@ export const MODULES = [
     subtitle: 'Memoization vs Tabulation & Knapsack',
     icon: 'Grid3X3',
     accent: 'violet',
-    isFullyAnimated: false,
+    isFullyAnimated: true,
     analogy: {
       emoji: '📓',
       title: 'Writing answers on a cheat-sheet grid',

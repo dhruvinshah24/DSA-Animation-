@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { MODULES } from './data/curriculum';
+import { PROBLEMS } from './data/problems';
 import { useProgress } from './hooks/useProgress';
 import { TopNav } from './components/TopNav';
 import { DashboardView } from './components/DashboardView';
@@ -39,9 +40,27 @@ export default function App() {
     resetProgress,
   } = useProgress();
 
-  const [activeView, setActiveView] = useState('dashboard');
-  const [activeModuleId, setActiveModuleId] = useState('sorting');
-  const [activeProblemId, setActiveProblemId] = useState('bubble-sort');
+  const initialParams = (() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const view = sp.get('view');
+      const prob = sp.get('problem');
+      const mod = sp.get('module') || (prob && PROBLEMS[prob]?.moduleId) || 'sorting';
+      return {
+        view: ['dashboard', 'foundations', 'logic', 'sheet', 'arena', 'lab', 'studio'].includes(view)
+          ? view
+          : 'dashboard',
+        mod: MODULES.some((m) => m.id === mod) ? mod : 'sorting',
+        prob: prob && PROBLEMS[prob] ? prob : 'bubble-sort',
+      };
+    } catch {
+      return { view: 'dashboard', mod: 'sorting', prob: 'bubble-sort' };
+    }
+  })();
+
+  const [activeView, setActiveView] = useState(initialParams.view);
+  const [activeModuleId, setActiveModuleId] = useState(initialParams.mod);
+  const [activeProblemId, setActiveProblemId] = useState(initialParams.prob);
   const [activeFoundationId, setActiveFoundationId] = useState('1d-array');
   const [sheetStepId, setSheetStepId] = useState(null);
   const [sheetFilter, setSheetFilter] = useState('all');
@@ -69,16 +88,19 @@ export default function App() {
       return;
     }
     if (viewOrModule === 'lab' || viewOrModule === 'studio') {
-      setActiveModuleId(moduleOrViz || 'sorting');
-      if (maybeProblemId) {
-        setActiveProblemId(maybeProblemId);
+      const resolvedProb = maybeProblemId && PROBLEMS[maybeProblemId] ? maybeProblemId : null;
+      const resolvedMod = (resolvedProb && PROBLEMS[resolvedProb]?.moduleId) || moduleOrViz || 'sorting';
+      setActiveModuleId(resolvedMod);
+      if (resolvedProb) {
+        setActiveProblemId(resolvedProb);
       } else {
-        const mod = MODULES.find((m) => m.id === moduleOrViz);
+        const mod = MODULES.find((m) => m.id === resolvedMod);
         if (mod?.problemIds?.[0]) setActiveProblemId(mod.problemIds[0]);
       }
       setActiveView(viewOrModule);
     } else {
-      setActiveModuleId(viewOrModule);
+      const resolvedMod = (moduleOrViz && PROBLEMS[moduleOrViz]?.moduleId) || viewOrModule;
+      setActiveModuleId(resolvedMod);
       setActiveProblemId(moduleOrViz);
       setActiveView('studio');
     }

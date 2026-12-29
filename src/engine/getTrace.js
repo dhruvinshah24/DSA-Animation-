@@ -20,20 +20,32 @@ import {
   generateKokoTrace,
   generateValidParensTrace,
   generateNGETrace,
-  generateLRUTrace,
   generateReverseLLTrace,
   generateCycleLLTrace,
   generateTreeTrace,
   generateDPStairsTrace,
-  generateKnapsackTrace,
   generateSlidingWindowUniqueTrace,
   generateRainwaterTrace,
-  generateLCSTrace,
   generateContainerWaterTrace,
   generateThreeSumTrace,
   generateRottenOrangesTrace,
   generateMergeIntervalsTrace,
 } from './algoTraces';
+import {
+  generateSingleXorTrace,
+  generateBitmaskSubsetsTrace,
+  generateNMeetingsTrace,
+  generateLRUOpsTrace,
+  generateLCATrace,
+  generateBSTValidateTrace,
+  generateDijkstraTrace,
+  generateKahnTrace,
+  generateDSUTrace,
+  generateKnapsackFullTrace,
+  generateLCSFullTrace,
+  generateTrieTrace,
+  generateKMPTrace,
+} from './advancedTraces';
 
 export function buildTrace(problem, input) {
   const safeArr = Array.isArray(input?.arr) && input.arr.length > 0 ? input.arr : [5, 2, 8, 1, 9];
@@ -46,6 +58,12 @@ export function buildTrace(problem, input) {
       return generateGcdTrace(input?.a ?? 48, input?.b ?? 18);
     case 'frequency-hash':
       return generateFrequencyHashTrace(safeArr);
+    case 'single-xor':
+      return generateSingleXorTrace(safeArr);
+    case 'bitmask-subsets':
+      return generateBitmaskSubsetsTrace(safeArr);
+    case 'trie-ops':
+      return generateTrieTrace(input?.str ?? 'app');
 
     case 'selection-sort':
       return generateSelectionSortTrace(safeArr);
@@ -70,6 +88,16 @@ export function buildTrace(problem, input) {
       return generateMajorityTrace(safeArr);
     case 'longest-unique-substr':
       return generateSlidingWindowUniqueTrace(input?.str ?? 'abcabcbb');
+    case 'three-sum':
+      return generateThreeSumTrace(safeArr);
+    case 'container-water':
+      return generateContainerWaterTrace(safeArr);
+    case 'merge-intervals':
+      return generateMergeIntervalsTrace(input?.str ?? 'classic');
+    case 'n-meetings':
+      return generateNMeetingsTrace(input?.str ?? 'classic');
+    case 'kmp-lps':
+      return generateKMPTrace(input?.str ?? 'ababcabcabababd, ababd');
 
     case 'standard-bs':
       return generateStandardBSTrace(safeArr, target);
@@ -87,7 +115,9 @@ export function buildTrace(problem, input) {
     case 'next-greater-element':
       return generateNGETrace(safeArr);
     case 'lru-cache':
-      return generateLRUTrace(safeArr, 3);
+      return generateLRUOpsTrace(input?.str ?? 'classic');
+    case 'trapping-rainwater':
+      return generateRainwaterTrace(safeArr);
 
     case 'reverse-ll':
       return generateReverseLLTrace(safeArr);
@@ -95,29 +125,30 @@ export function buildTrace(problem, input) {
       return generateCycleLLTrace(safeArr);
 
     case 'tree-bfs':
-    case 'dijkstra-overview':
       return generateTreeTrace('bfs');
     case 'tree-height':
       return generateTreeTrace('dfs');
+    case 'tree-lca':
+      return generateLCATrace(input?.str ?? 'split');
+    case 'bst-validate':
+      return generateBSTValidateTrace(input?.str ?? 'valid');
+    case 'rotten-oranges':
+      return generateRottenOrangesTrace(input?.str ?? 'classic');
+    case 'dijkstra-overview':
+      return generateDijkstraTrace();
+    case 'kahn-topo':
+      return generateKahnTrace();
+    case 'dsu-union-find':
+      return generateDSUTrace();
 
     case 'climbing-stairs':
       return generateDPStairsTrace(input?.n ?? 7);
     case 'knapsack-01':
-      return generateKnapsackTrace();
-    case 'trapping-rainwater':
-      return generateRainwaterTrace(safeArr);
+      return generateKnapsackFullTrace();
     case 'lcs-grid': {
       const [s1 = 'abcde', s2 = 'ace'] = String(input?.str ?? 'abcde, ace').split(',').map((x) => x.trim());
-      return generateLCSTrace(s1 || 'abcde', s2 || 'ace');
+      return generateLCSFullTrace(s1 || 'abcde', s2 || 'ace');
     }
-    case 'container-water':
-      return generateContainerWaterTrace(safeArr);
-    case 'three-sum':
-      return generateThreeSumTrace(safeArr);
-    case 'rotten-oranges':
-      return generateRottenOrangesTrace(input?.str ?? 'classic');
-    case 'merge-intervals':
-      return generateMergeIntervalsTrace(input?.str ?? 'classic');
 
     default:
       return generateSelectionSortTrace(safeArr);

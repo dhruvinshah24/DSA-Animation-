@@ -1,4 +1,6 @@
-export const PROBLEMS = {
+import { ADVANCED_PROBLEMS } from './advancedProblems.js';
+
+const BASE_PROBLEMS = {
   // ── Module 1: Basics ───────────────────────────────────────────────────────
   'count-digits': {
     id: 'count-digits',
@@ -1561,14 +1563,17 @@ export const PROBLEMS = {
   },
   'lru-cache': {
     id: 'lru-cache',
-    moduleId: 'stacks-queues',
-    title: 'LRU Cache Intuition',
+    moduleId: 'linked-lists',
+    title: 'LRU Cache (HashMap + DLL)',
     difficulty: 'Hard',
     tag: 'Map + DLL',
-    visualizer: 'lru-demo',
-    defaultInput: { arr: [1, 2, 3, 1, 4, 2] },
-    presets: [{ label: 'Access Seq', value: { arr: [1, 2, 3, 1, 4, 2] } }],
-    inputType: 'array',
+    visualizer: 'lru-ops',
+    defaultInput: { str: 'classic' },
+    presets: [
+      { label: 'Classic GET/PUT', value: { str: 'classic' } },
+      { label: 'Frequent Hits', value: { str: 'hits' } },
+    ],
+    inputType: 'none',
     intuition: [
       {
         stage: 'Brute',
@@ -1580,25 +1585,35 @@ export const PROBLEMS = {
         stage: 'Optimal',
         title: 'Hash Map + Doubly Linked List',
         complexity: 'O(1) get & put',
-        summary: 'Hash Map jumps straight to any node. Doubly Linked List keeps Most Recently Used at the front and evicts Least Recently Used from the tail in O(1)!',
+        summary: 'Hash Map jumps straight to any node. Doubly Linked List keeps Most Recently Used at HEAD and evicts Least Recently Used from TAIL in O(1)!',
       },
     ],
     code: {
-      cpp: `// LRU Cache (Capacity C)
-// get(k): if missing -> -1; else move node to HEAD
-// put(k, v): update or insert at HEAD
-//            if size > C -> evict TAIL
-// Map gives O(1) lookup, DLL gives O(1) move/evict`,
-      java: `// LRU Cache (Capacity C)
-// get(k): if missing -> -1; else move node to HEAD
-// put(k, v): update or insert at HEAD
-//            if size > C -> evict TAIL
-// Map gives O(1) lookup, DLL gives O(1) move/evict`,
-      python: `# LRU Cache (Capacity C)
-# get(k): if missing -> -1; else move node to HEAD
-# put(k, v): update or insert at HEAD
-#            if size > C -> evict TAIL
-# Map gives O(1) lookup, DLL gives O(1) move/evict`,
+      cpp: `int get(int k) {
+  if (!mp.count(k)) return -1;
+  moveToHead(mp[k]);
+  return mp[k]->val;
+}
+void put(int k, int v) {
+  if (size == cap) evictTail();
+  insertHead(k, v);
+}`,
+      java: `int get(int k) {
+  if (!mp.containsKey(k)) return -1;
+  moveToHead(mp.get(k));
+  return mp.get(k).val;
+}
+void put(int k, int v) {
+  if (size == cap) evictTail();
+  insertHead(k, v);
+}`,
+      python: `def get(self, k):
+    if k not in self.mp: return -1
+    self.move_to_head(self.mp[k])
+    return self.mp[k].val
+def put(self, k, v):
+    if len(self.mp) == self.cap: self.evict_tail()
+    self.insert_head(k, v)`,
     },
   },
   'trapping-rainwater': {
@@ -1834,10 +1849,9 @@ export const PROBLEMS = {
     title: 'Dijkstra’s Shortest Path',
     difficulty: 'Hard',
     tag: 'Min-Heap',
-    visualizer: 'tree-traversal',
-    traversalMode: 'bfs',
-    defaultInput: { arr: [1, 2, 3, 4, 5, 6, 7] },
-    presets: [{ label: 'Preview Wave', value: { arr: [1, 2, 3, 4, 5, 6, 7] } }],
+    visualizer: 'dijkstra',
+    defaultInput: { str: 'classic' },
+    presets: [{ label: 'Weighted Graph (A→F)', value: { str: 'classic' } }],
     inputType: 'none',
     intuition: [
       {
@@ -1854,27 +1868,38 @@ export const PROBLEMS = {
       },
     ],
     code: {
-      cpp: `// Dijkstra Overview (non-negative weights)
-// dist[src] = 0, push {0, src} into min-heap
-// while heap not empty:
-//   pop smallest {d, u}
-//   for each edge (u -> v, w):
-//     if d + w < dist[v]:
-//       dist[v] = d + w; push {dist[v], v}`,
-      java: `// Dijkstra Overview (non-negative weights)
-// dist[src] = 0, push {0, src} into PriorityQueue
-// while pq not empty:
-//   poll smallest {d, u}
-//   for each edge (u -> v, w):
-//     if d + w < dist[v]:
-//       dist[v] = d + w; pq.add({dist[v], v})`,
-      python: `# Dijkstra Overview (non-negative weights)
-# dist[src] = 0, heappush(pq, (0, src))
-# while pq:
-#   d, u = heappop(pq)
-#   for v, w in adj[u]:
-#     if d + w < dist[v]:
-#       dist[v] = d + w; heappush(pq, (dist[v], v))`,
+      cpp: `vector<int> dijkstra(int V, vector<vector<pair<int,int>>>& adj, int src) {
+  priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
+  vector<int> dist(V, INT_MAX); dist[src] = 0; pq.push({0, src});
+  while (!pq.empty()) {
+    auto [d, u] = pq.top(); pq.pop();
+    if (d > dist[u]) continue;
+    for (auto [v, w] : adj[u])
+      if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }
+  }
+  return dist;
+}`,
+      java: `int[] dijkstra(int V, List<List<int[]>> adj, int src) {
+  PriorityQueue<int[]> pq = new PriorityQueue<>((a,b)->a[0]-b[0]);
+  int[] dist = new int[V]; Arrays.fill(dist, Integer.MAX_VALUE); dist[src] = 0; pq.add(new int[]{0, src});
+  while (!pq.isEmpty()) {
+    int[] cur = pq.poll(); int d = cur[0], u = cur[1];
+    if (d > dist[u]) continue;
+    for (int[] e : adj.get(u))
+      if (d + e[1] < dist[e[0]]) { dist[e[0]] = d + e[1]; pq.add(new int[]{dist[e[0]], e[0]}); }
+  }
+  return dist;
+}`,
+      python: `def dijkstra(V, adj, src):
+    dist = [float('inf')] * V
+    dist[src], pq = 0, [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]: continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w; heapq.heappush(pq, (dist[v], v))
+    return dist`,
     },
   },
   'rotten-oranges': {
@@ -2121,6 +2146,11 @@ export const PROBLEMS = {
         dp[i][w] = max(skip, pick)`,
     },
   },
+};
+
+export const PROBLEMS = {
+  ...BASE_PROBLEMS,
+  ...ADVANCED_PROBLEMS,
 };
 
 export const DIFFICULTY_STYLES = {
