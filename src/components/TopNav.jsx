@@ -37,7 +37,7 @@ export function TopNav({ activeView, onChangeView, progress, onQuickSearch }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-white/[0.07] bg-[#090b10]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 h-14 border-b border-white/[0.08] bg-[#06080d]/85 backdrop-blur-2xl">
       <div className="mx-auto flex h-full max-w-[1560px] items-center justify-between gap-2 sm:gap-4 px-2.5 sm:px-6">
         {/* Brand */}
         <button

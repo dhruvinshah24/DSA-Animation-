@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
@@ -161,6 +161,7 @@ export function ProblemStage({
   const [shared, setShared] = useState(false);
   const [predictMode, setPredictMode] = useState(false);
   const [pickedChoice, setPickedChoice] = useState(null);
+  const activeLineRef = useRef(null);
 
   // Sync defaults when switching problem
   useEffect(() => {
@@ -259,6 +260,13 @@ export function ProblemStage({
   const rawActiveLine = currentStep?.activeLine?.[lang] ?? -1;
   const activeLineIdx =
     rawActiveLine >= 0 ? Math.min(rawActiveLine, codeLines.length - 1) : -1;
+
+  // Keep the currently executing line smoothly visible in long functions
+  useEffect(() => {
+    if (rightTab === 'code' && activeLineIdx >= 0 && activeLineRef.current) {
+      activeLineRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [activeLineIdx, rightTab, lang]);
 
   const applyCustomInput = (e) => {
     e.preventDefault();
@@ -771,6 +779,7 @@ export function ProblemStage({
                       return (
                         <div
                           key={idx}
+                          ref={isActive ? activeLineRef : null}
                           className={`flex px-3 transition-colors duration-150 ${
                             isActive
                               ? 'code-line-active text-cyan-100 font-semibold'
@@ -789,9 +798,14 @@ export function ProblemStage({
                   </pre>
                 </div>
 
-                <p className="text-[11px] text-slate-500">
-                  Glowing cyan line executes in sync with the current step.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span>Glowing cyan line executes in sync with the canvas.</span>
+                  <span className="inline-flex items-center gap-1.5 font-mono">
+                    <kbd className="kbd-pill">Space</kbd>
+                    <kbd className="kbd-pill">←</kbd>
+                    <kbd className="kbd-pill">→</kbd>
+                  </span>
+                </div>
               </motion.div>
             ) : (
               <motion.div

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   Play,
@@ -16,6 +16,7 @@ import {
   Check,
   Database,
   Loader2,
+  Save,
 } from 'lucide-react';
 import { ARENA_CHALLENGES, SQL_SANDBOX_PROBLEMS } from '../data/arenaChallenges';
 import { runPythonTests, runSqliteQuery } from '../utils/codeRunners';
@@ -30,11 +31,21 @@ const LANGS = [
   { id: 'js', label: 'JS', ext: 'js', badge: 'INSTANT' },
 ];
 
+const DRAFT_PREFIX = 'dsa_quest_draft_v1_';
+const readDraft = (key, fallback) => {
+  try {
+    const saved = localStorage.getItem(DRAFT_PREFIX + key);
+    return saved !== null ? saved : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export function CodeArenaView({ onSolveChallenge }) {
   const [lang, setLang] = useState('python');
   const [selectedId, setSelectedId] = useState(ARENA_CHALLENGES[0].id);
   const [sqlSelectedId, setSqlSelectedId] = useState(SQL_SANDBOX_PROBLEMS[0].id);
-  const [code, setCode] = useState(ARENA_CHALLENGES[0].starter.python);
+  const [code, setCode] = useState(() => readDraft(`python:${ARENA_CHALLENGES[0].id}`, ARENA_CHALLENGES[0].starter.python));
   const [results, setResults] = useState(null);
   const [sqlOut, setSqlOut] = useState(null);
   const [logs, setLogs] = useState([]);
@@ -45,6 +56,9 @@ export function CodeArenaView({ onSolveChallenge }) {
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const preRef = useRef(null);
+  const gutterRef = useRef(null);
 
   const isSql = lang === 'sql';
   const ch = ARENA_CHALLENGES.find((c) => c.id === selectedId) || ARENA_CHALLENGES[0];
@@ -52,9 +66,10 @@ export function CodeArenaView({ onSolveChallenge }) {
   const activeStarter = isSql ? sqlCh.starter : ch.starter[lang];
   const activeSolution = isSql ? sqlCh.solution : ch.solution[lang];
   const activeTitle = isSql ? sqlCh.title : ch.title;
+  const draftKey = isSql ? `sql:${sqlCh.id}` : `${lang}:${ch.id}`;
 
   useEffect(() => {
-    setCode(isSql ? sqlCh.starter : ch.starter[lang]);
+    setCode(readDraft(draftKey, activeStarter));
     setResults(null);
     setSqlOut(null);
     setLogs([]);
@@ -63,7 +78,33 @@ export function CodeArenaView({ onSolveChallenge }) {
     setRuntimeMs(null);
     setShowHint(false);
     setShowSolution(false);
-  }, [lang, ch.id, sqlCh.id, isSql, ch.starter, sqlCh.starter]);
+  }, [draftKey, activeStarter]);
+
+  // Auto-save code drafts to localStorage
+  useEffect(() => {
+    const id = setTimeout(() => {
+      try {
+        if (code !== activeStarter) {
+          localStorage.setItem(DRAFT_PREFIX + draftKey, code);
+          setDraftSaved(true);
+          setTimeout(() => setDraftSaved(false), 1100);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }, 450);
+    return () => clearTimeout(id);
+  }, [code, draftKey, activeStarter]);
+
+  const syncScroll = (e) => {
+    if (preRef.current) {
+      preRef.current.scrollTop = e.target.scrollTop;
+      preRef.current.scrollLeft = e.target.scrollLeft;
+    }
+    if (gutterRef.current) {
+      gutterRef.current.scrollTop = e.target.scrollTop;
+    }
+  };
 
   const handleCopy = (text) => {
     try {
@@ -73,6 +114,19 @@ export function CodeArenaView({ onSolveChallenge }) {
     } catch {
       // Clipboard unavailable
     }
+  };
+
+  const handleReset = () => {
+    try {
+      localStorage.removeItem(DRAFT_PREFIX + draftKey);
+    } catch {
+      // Ignore
+    }
+    setCode(activeStarter);
+    setResults(null);
+    setSqlOut(null);
+    setError('');
+    setStatusMsg('');
   };
 
   const runCode = async () => {
@@ -157,6 +211,7 @@ export function CodeArenaView({ onSolveChallenge }) {
 
   const allPassed = isSql ? sqlOut?.passed : (results && results.every((r) => r.passed));
   const currentExt = LANGS.find((l) => l.id === lang)?.ext || 'py';
+  const lineCount = Math.max(18, code.split('\n').length + 1);
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
@@ -164,9 +219,9 @@ export function CodeArenaView({ onSolveChallenge }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-            Multi-Language Coding Editorial & Live Workbench
+            Syntax-Highlighted IDE · Auto-Saved Drafts
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight hero-glow-text">
             Code Arena
           </h1>
           <p className="text-[13px] text-zinc-400 mt-0.5 max-w-2xl">
@@ -174,7 +229,7 @@ export function CodeArenaView({ onSolveChallenge }) {
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.08] bg-[#10131a] p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.09] bg-[#0e121b] p-1">
           {LANGS.map((l) => {
             const active = lang === l.id;
             return (
@@ -182,12 +237,19 @@ export function CodeArenaView({ onSolveChallenge }) {
                 key={l.id}
                 type="button"
                 onClick={() => setLang(l.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                  active ? 'bg-sky-500/20 border border-sky-400/50 text-white' : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                  active ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <span>{l.label}</span>
-                <span className={`font-mono text-[9px] px-1 rounded ${active ? 'bg-sky-400/20 text-sky-200' : 'bg-white/[0.06] text-zinc-500'}`}>
+                {active && (
+                  <motion.span
+                    layoutId="arenaLangPill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className="absolute inset-0 rounded-lg bg-sky-500/20 border border-sky-400/50"
+                  />
+                )}
+                <span className="relative z-10">{l.label}</span>
+                <span className={`relative z-10 font-mono text-[9px] px-1 rounded ${active ? 'bg-sky-400/20 text-sky-200' : 'bg-white/[0.06] text-zinc-500'}`}>
                   {l.badge}
                 </span>
               </button>
@@ -207,8 +269,8 @@ export function CodeArenaView({ onSolveChallenge }) {
               onClick={() => (isSql ? setSqlSelectedId(item.id) : setSelectedId(item.id))}
               className={`shrink-0 inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? 'border-sky-400/50 bg-sky-500/15 text-white'
-                  : 'border-white/[0.08] bg-[#10131a] text-zinc-400 hover:text-zinc-200'
+                  ? 'border-sky-400/55 bg-sky-500/15 text-white shadow-[0_0_20px_-8px_rgba(56,189,248,0.6)]'
+                  : 'border-white/[0.08] bg-[#0e121b] text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <span>{item.title}</span>
@@ -221,13 +283,13 @@ export function CodeArenaView({ onSolveChallenge }) {
       </div>
 
       {/* Split IDE */}
-      <div className="grid grid-cols-1 xl:grid-cols-[0.88fr_1.12fr] gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[0.86fr_1.14fr] gap-5 items-start">
         {/* LEFT: Prompt, Editorial Solution Toggle & Results */}
         <div className="space-y-4">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#10131a] p-5 space-y-3.5">
+          <div className="studio-card rounded-2xl p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-white">{activeTitle}</h2>
-              <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-sky-300">
+              <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-sky-300">
                 {isSql ? 'SQLite 3' : lang === 'python' ? `${ch.pyFn}()` : `${ch.fnName}()`}
               </span>
             </div>
@@ -236,8 +298,8 @@ export function CodeArenaView({ onSolveChallenge }) {
             </p>
 
             {isSql && (
-              <pre className="overflow-x-auto rounded-xl border border-white/[0.07] bg-[#06070b] p-3 font-mono text-[11px] text-zinc-400 leading-5">
-                {sqlCh.schemaSQL}
+              <pre className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#05070c] p-3 font-mono text-[11px] text-zinc-400 leading-5">
+                <code><HighlightedCode code={sqlCh.schemaSQL} /></code>
               </pre>
             )}
 
@@ -263,14 +325,14 @@ export function CodeArenaView({ onSolveChallenge }) {
             </div>
 
             {showHint && !isSql && (
-              <div className="rounded-xl border border-amber-400/25 bg-amber-500/[0.06] p-3 text-xs leading-relaxed text-amber-100">
+              <div className="rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-3 text-xs leading-relaxed text-amber-100">
                 {ch.hint}
               </div>
             )}
 
             {showSolution && (
-              <div className="rounded-xl border border-violet-400/30 bg-[#06070b] overflow-hidden">
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-violet-500/10 px-3 py-1.5 text-[11px] font-bold text-violet-200">
+              <div className="rounded-xl border border-violet-400/35 bg-[#05070c] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-white/[0.07] bg-violet-500/12 px-3 py-1.5 text-[11px] font-bold text-violet-200">
                   <span>Optimal Editorial Solution ({LANGS.find((l) => l.id === lang)?.label})</span>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => setCode(activeSolution)} className="text-sky-300 hover:text-white">
@@ -289,7 +351,7 @@ export function CodeArenaView({ onSolveChallenge }) {
           </div>
 
           {/* Test / Query Output Panel */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#10131a] p-5 space-y-3">
+          <div className="studio-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                 {isSql ? <Database className="h-3.5 w-3.5" /> : <Terminal className="h-3.5 w-3.5" />}
@@ -323,7 +385,7 @@ export function CodeArenaView({ onSolveChallenge }) {
             )}
 
             {isSql ? (
-              sqlOut && (
+              sqlOut ? (
                 <div className="space-y-3">
                   <div className="overflow-x-auto rounded-xl border border-white/[0.08]">
                     <table className="w-full border-collapse font-mono text-xs">
@@ -355,6 +417,10 @@ export function CodeArenaView({ onSolveChallenge }) {
                     </div>
                   )}
                 </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#070a11] p-4 text-center text-xs text-zinc-500 font-mono">
+                  Hit <strong className="text-zinc-300">Run SQL</strong> to execute against live SQLite 3.
+                </div>
               )
             ) : (
               <div className="space-y-2">
@@ -365,10 +431,10 @@ export function CodeArenaView({ onSolveChallenge }) {
                       key={idx}
                       className={`rounded-xl border p-3 font-mono text-xs space-y-1 ${
                         !res
-                          ? 'border-white/[0.06] bg-[#0b0e14]'
+                          ? 'border-white/[0.06] bg-[#070a11]'
                           : res.passed
-                          ? 'border-emerald-400/35 bg-emerald-500/[0.06]'
-                          : 'border-rose-400/35 bg-rose-500/[0.06]'
+                          ? 'border-emerald-400/35 bg-emerald-500/[0.07]'
+                          : 'border-rose-400/35 bg-rose-500/[0.07]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -391,7 +457,7 @@ export function CodeArenaView({ onSolveChallenge }) {
             )}
 
             {logs.length > 0 && (
-              <div className="rounded-xl border border-white/[0.07] bg-[#06070b] p-3 font-mono text-[11px] text-sky-300 space-y-1">
+              <div className="rounded-xl border border-white/[0.07] bg-[#05070c] p-3 font-mono text-[11px] text-sky-300 space-y-1">
                 <div className="text-zinc-500 uppercase text-[10px]">stdout</div>
                 {logs.map((l, i) => <div key={i}>{l}</div>)}
               </div>
@@ -399,20 +465,25 @@ export function CodeArenaView({ onSolveChallenge }) {
           </div>
         </div>
 
-        {/* RIGHT: Code Editor */}
-        <div className="rounded-2xl border border-white/[0.1] bg-[#070a11] overflow-hidden shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0c0f16] px-4 py-2.5">
+        {/* RIGHT: Live Syntax-Highlighted Overlay Code Editor */}
+        <div className="rounded-2xl border border-white/[0.11] bg-[#05070c] overflow-hidden shadow-[0_24px_70px_-24px_rgba(0,0,0,0.95)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0b0e17] px-4 py-2.5">
             <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-400">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-              <span className="ml-2 text-zinc-300 font-semibold">{isSql ? sqlCh.id : ch.id}.{currentExt}</span>
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
+              <span className="ml-2 text-zinc-200 font-semibold">{isSql ? sqlCh.id : ch.id}.{currentExt}</span>
+              {draftSaved && (
+                <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400/90 ml-1">
+                  <Save className="h-2.5 w-2.5" /> Saved
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => { setCode(activeStarter); setResults(null); setSqlOut(null); setError(''); setStatusMsg(''); }}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-2.5 py-1 text-[11px] text-zinc-400 hover:text-white"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/[0.09] px-2.5 py-1 text-[11px] text-zinc-400 hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" /> Reset
               </button>
@@ -423,14 +494,14 @@ export function CodeArenaView({ onSolveChallenge }) {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-200 hover:bg-sky-500/25"
                 >
-                  Godbolt / Compiler <ExternalLink className="h-3 w-3" />
+                  External Compiler <ExternalLink className="h-3 w-3" />
                 </a>
               )}
               <button
                 type="button"
                 disabled={running}
                 onClick={runCode}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 text-xs font-extrabold text-[#090b10] hover:bg-emerald-300 disabled:opacity-60 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 px-3.5 py-1.5 text-xs font-extrabold text-[#061311] hover:brightness-110 disabled:opacity-60 transition-all shadow-[0_0_20px_-6px_rgba(52,211,153,0.7)]"
               >
                 {running ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3 fill-current" />}
                 {lang === 'cpp' ? 'Copy C++' : lang === 'sql' ? 'Run SQL' : lang === 'python' ? 'Run Python' : 'Run Tests'}
@@ -438,48 +509,75 @@ export function CodeArenaView({ onSolveChallenge }) {
             </div>
           </div>
 
-          <div className="flex bg-[#070a11] font-mono text-[13px] leading-6 max-h-[500px] overflow-auto">
-            <div aria-hidden="true" className="select-none py-5 pl-3 pr-3 text-right text-zinc-600 border-r border-white/[0.05] shrink-0">
-              {code.split('\n').map((_, i) => <div key={i}>{i + 1}</div>)}
+          <div className="relative flex font-mono text-[13px] leading-6 h-[440px]">
+            {/* Synchronized Line-Number Gutter */}
+            <div
+              ref={gutterRef}
+              aria-hidden="true"
+              className="select-none py-5 pl-3 pr-3 text-right text-zinc-600 border-r border-white/[0.06] bg-[#070a12] shrink-0 overflow-hidden"
+            >
+              {Array.from({ length: lineCount }, (_, i) => (
+                <div key={i}>{i + 1}</div>
+              ))}
             </div>
-            <textarea
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                  e.preventDefault();
-                  runCode();
-                  return;
-                }
-                if (e.key === 'Tab') {
-                  e.preventDefault();
-                  const { selectionStart, selectionEnd, value } = e.target;
-                  const indent = lang === 'python' ? '    ' : '  ';
-                  const next = value.slice(0, selectionStart) + indent + value.slice(selectionEnd);
-                  setCode(next);
-                  requestAnimationFrame(() => {
-                    e.target.selectionStart = e.target.selectionEnd = selectionStart + indent.length;
-                  });
-                }
-              }}
-              spellCheck={false}
-              rows={Math.max(18, code.split('\n').length + 1)}
-              className="flex-1 min-w-0 bg-transparent py-5 px-4 text-zinc-100 focus:outline-none resize-none whitespace-pre overflow-x-auto"
-              aria-label={`Code editor for ${activeTitle}`}
-            />
+
+            {/* Syntax-Highlighted Backdrop + Transparent Caret Textarea */}
+            <div className="relative flex-1 min-w-0 overflow-hidden">
+              <pre
+                ref={preRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-0 py-5 px-4 font-mono text-[13px] leading-6 whitespace-pre overflow-hidden text-zinc-100"
+              >
+                <code>
+                  {code.split('\n').map((line, i) => (
+                    <div key={i}><HighlightedCode code={line || ' '} /></div>
+                  ))}
+                </code>
+              </pre>
+              <textarea
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onScroll={syncScroll}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    runCode();
+                    return;
+                  }
+                  if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const { selectionStart, selectionEnd, value } = e.target;
+                    const indent = lang === 'python' ? '    ' : '  ';
+                    const next = value.slice(0, selectionStart) + indent + value.slice(selectionEnd);
+                    setCode(next);
+                    requestAnimationFrame(() => {
+                      e.target.selectionStart = e.target.selectionEnd = selectionStart + indent.length;
+                    });
+                  }
+                }}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+                className="ide-overlay-textarea relative z-10 h-full w-full py-5 px-4 font-mono text-[13px] leading-6 whitespace-pre overflow-auto resize-none focus:outline-none"
+                aria-label={`Code editor for ${activeTitle}`}
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-[#0a0d14] px-4 py-2 text-[11px] text-zinc-500 font-mono">
             <span>
               {lang === 'cpp'
-                ? 'Browser cannot run g++ locally — editorial + external compile ready'
+                ? 'Live syntax highlight · Copy + External Compile ready'
                 : lang === 'python'
-                ? 'Tab indents 4 spaces · Pyodide WASM runs locally after first fetch'
+                ? 'Tab = 4 spaces · Auto-saved draft · Pyodide WASM'
                 : lang === 'sql'
-                ? 'Real SQLite 3 (sql.js WASM) runs queries on seeded tables'
-                : 'Tab indents 2 spaces · console.log(...) supported'}
+                ? 'Live syntax highlight · Real SQLite 3 (sql.js WASM)'
+                : 'Tab = 2 spaces · console.log(...) supported'}
             </span>
-            <span className="text-zinc-400">Ctrl + Enter to Run</span>
+            <span className="inline-flex items-center gap-1.5 text-zinc-400">
+              <kbd className="kbd-pill">Ctrl</kbd>+<kbd className="kbd-pill">Enter</kbd> Run
+            </span>
           </div>
         </div>
       </div>

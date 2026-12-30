@@ -164,7 +164,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col overflow-x-clip bg-[#090b10] ambient-bg text-slate-100">
+      <div className="min-h-screen flex flex-col overflow-x-clip bg-[#06080d] ambient-bg text-slate-100">
         <TopNav
           activeView={activeView}
           onChangeView={(v) => {
