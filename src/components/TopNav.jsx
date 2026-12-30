@@ -12,6 +12,8 @@ import {
   Brain,
   Volume2,
   VolumeX,
+  Trophy,
+  Cloud,
 } from 'lucide-react';
 import { TOTAL_COUNTS, getLevelInfo } from '../data/a2zCatalog';
 import { isSoundEnabled, setSoundEnabled, sfx } from '../utils/soundFx';
@@ -25,7 +27,16 @@ const TABS = [
   { id: 'studio', label: 'Visualizer', icon: PlaySquare },
 ];
 
-export function TopNav({ activeView, onChangeView, progress, onQuickSearch }) {
+export function TopNav({
+  activeView,
+  onChangeView,
+  progress,
+  onQuickSearch,
+  apiStatus,
+  user,
+  onOpenAuth,
+  onOpenLeaderboard,
+}) {
   const { current: level } = getLevelInfo(progress.xp);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
 
@@ -114,6 +125,30 @@ export function TopNav({ activeView, onChangeView, progress, onQuickSearch }) {
             aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
           >
             {soundOn ? <Volume2 className="h-3.5 w-3.5 text-sky-400" /> : <VolumeX className="h-3.5 w-3.5 text-zinc-600" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenLeaderboard}
+            className="hidden sm:inline-flex rounded-lg border border-white/[0.08] bg-[#10131a] p-1.5 text-amber-300/90 hover:border-amber-400/40 hover:bg-amber-500/10 transition-colors"
+            title="Global Leaderboard & Analytics"
+            aria-label="Open Leaderboard"
+          >
+            <Trophy className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className={`hidden md:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+              apiStatus?.online
+                ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20'
+                : 'border-white/[0.08] bg-[#10131a] text-zinc-400 hover:text-white'
+            }`}
+            title={apiStatus?.online ? 'SQLite API Online · Manage Cloud Sync' : 'Local Mode · Connect Backend API'}
+          >
+            <Cloud className={`h-3 w-3 ${apiStatus?.online ? 'text-emerald-400' : 'text-zinc-500'}`} />
+            <span>{user ? `@${user.username}` : apiStatus?.online ? 'Sign In' : 'Cloud'}</span>
           </button>
 
           <div

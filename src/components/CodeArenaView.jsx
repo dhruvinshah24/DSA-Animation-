@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ARENA_CHALLENGES, SQL_SANDBOX_PROBLEMS } from '../data/arenaChallenges';
 import { runPythonTests, runSqliteQuery } from '../utils/codeRunners';
+import { api } from '../utils/apiClient';
 import { HighlightedCode } from '../utils/syntaxHighlight';
 import { fireCelebration } from '../hooks/useProgress';
 import { sfx } from '../utils/soundFx';
@@ -41,7 +42,7 @@ const readDraft = (key, fallback) => {
   }
 };
 
-export function CodeArenaView({ onSolveChallenge }) {
+export function CodeArenaView({ onSolveChallenge, apiStatus, user }) {
   const [lang, setLang] = useState('python');
   const [selectedId, setSelectedId] = useState(ARENA_CHALLENGES[0].id);
   const [sqlSelectedId, setSqlSelectedId] = useState(SQL_SANDBOX_PROBLEMS[0].id);
@@ -57,6 +58,9 @@ export function CodeArenaView({ onSolveChallenge }) {
   const [showSolution, setShowSolution] = useState(false);
   const [copied, setCopied] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
+  const [execEngine, setExecEngine] = useState('');
+  const [submissions, setSubmissions] = useState([]);
+  const [showSubs, setShowSubs] = useState(false);
   const preRef = useRef(null);
   const gutterRef = useRef(null);
 
@@ -78,7 +82,15 @@ export function CodeArenaView({ onSolveChallenge }) {
     setRuntimeMs(null);
     setShowHint(false);
     setShowSolution(false);
-  }, [draftKey, activeStarter]);
+    setExecEngine('');
+    if (user && apiStatus?.online) {
+      api.getSubmissions(isSql ? sqlCh.id : ch.id).then((res) => {
+        if (res.ok) setSubmissions(res.data.submissions || []);
+      });
+    } else {
+      setSubmissions([]);
+    }
+  }, [draftKey, activeStarter, user, apiStatus?.online, isSql, sqlCh.id, ch.id]);
 
   // Auto-save code drafts to localStorage
   useEffect(() => {
@@ -143,8 +155,60 @@ export function CodeArenaView({ onSolveChallenge }) {
     }
 
     setRunning(true);
+    setExecEngine('');
     try {
+      const canUseServer = Boolean(apiStatus?.online) && (
+        lang === 'js' ||
+        lang === 'sql' ||
+        (lang === 'python' && apiStatus?.runtimes?.python?.available)
+      );
+
+      if (canUseServer) {
+        const res = await api.executeCode({
+          problemId: isSql ? sqlCh.id : ch.id,
+          lang,
+          code,
+          fnName: isSql ? undefined : (lang === 'python' ? ch.pyFn : ch.fnName),
+          tests: isSql ? undefined : ch.tests,
+          schemaSQL: isSql ? sqlCh.schemaSQL : undefined,
+          expectedRows: isSql ? sqlCh.expectedRows : undefined,
+        });
+        if (res.ok) {
+          const out = res.data;
+          setExecEngine('SERVER');
+          setRuntimeMs(String(out.runtimeMs ?? '0.10'));
+          if (out.error) setError(out.error);
+          if (isSql) {
+            setSqlOut(out);
+            if (out.passed) {
+              sfx.success();
+              fireCelebration(true);
+              onSolveChallenge?.(`arena-${sqlCh.id}`, sqlCh.difficulty, true);
+            } else {
+              sfx.error();
+            }
+          } else {
+            setLogs(out.logs || []);
+            setResults(out.results || []);
+            if (out.status === 'ACCEPTED') {
+              sfx.success();
+              fireCelebration(true);
+              onSolveChallenge?.(`arena-${ch.id}`, ch.difficulty, true);
+            } else {
+              sfx.error();
+            }
+          }
+          if (user) {
+            api.getSubmissions(isSql ? sqlCh.id : ch.id).then((sr) => {
+              if (sr.ok) setSubmissions(sr.data.submissions || []);
+            });
+          }
+          return;
+        }
+      }
+
       if (lang === 'js') {
+        setExecEngine('LOCAL JS');
         const captured = [];
         const mockConsole = {
           log: (...args) => captured.push(args.map((a) => JSON.stringify(a)).join(' ')),
@@ -358,7 +422,12 @@ export function CodeArenaView({ onSolveChallenge }) {
                 {isSql ? 'SQL Query Output' : 'Test Cases'}
               </span>
               {runtimeMs && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-300">
+                  {execEngine && (
+                    <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${execEngine === 'SERVER' ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35' : 'bg-white/[0.06] text-zinc-400'}`}>
+                      {execEngine}
+                    </span>
+                  )}
                   <Clock className="h-3 w-3" /> {runtimeMs} ms
                 </span>
               )}
@@ -460,6 +529,32 @@ export function CodeArenaView({ onSolveChallenge }) {
               <div className="rounded-xl border border-white/[0.07] bg-[#05070c] p-3 font-mono text-[11px] text-sky-300 space-y-1">
                 <div className="text-zinc-500 uppercase text-[10px]">stdout</div>
                 {logs.map((l, i) => <div key={i}>{l}</div>)}
+              </div>
+            )}
+
+            {user && submissions.length > 0 && (
+              <div className="pt-2 border-t border-white/[0.07] space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSubs((s) => !s)}
+                  className="text-[11px] font-mono font-bold text-sky-300 hover:text-white"
+                >
+                  {showSubs ? 'Hide' : 'View'} Server Submission History ({submissions.length})
+                </button>
+                {showSubs && (
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {submissions.map((sub) => (
+                      <div key={sub.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-[#070a11] px-2.5 py-1.5 font-mono text-[10.5px]">
+                        <span className={sub.status === 'ACCEPTED' ? 'text-emerald-300 font-bold' : 'text-rose-300'}>
+                          {sub.status} · {sub.lang.toUpperCase()} · {sub.runtime_ms}ms
+                        </span>
+                        <button type="button" onClick={() => setCode(sub.code)} className="text-sky-300 hover:text-white">
+                          Load
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

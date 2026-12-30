@@ -1,6 +1,6 @@
 # DSA Quest — Visual Striver A2Z Studio
 
-[![Release](https://img.shields.io/badge/Release-v1.1.0-emerald?style=for-the-badge)](#verification-v110)
+[![Release](https://img.shields.io/badge/Release-v2.0.0%20Full--Stack-emerald?style=for-the-badge)](#verification-v200)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=for-the-badge)](https://dhruvinshah24.github.io/DSA-Animation-/)
 [![Problems](https://img.shields.io/badge/Striver%20A2Z-397%20Problems-34d399?style=for-the-badge)](#features)
 [![Visualizers](https://img.shields.io/badge/Studio%20Visualizers-44%20Animated-a78bfa?style=for-the-badge)](#features)
@@ -74,6 +74,20 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 3. **Min 9–12 · Visual Intuition (`Visualizer`):** Toggle **Predict Mode** and drag the **Brute → Better → Optimal “Aha!” Slider** on one flagship Striver A2Z problem.
 4. **Min 12–15 · Edge-Case Armor (`Bug Bosses` / `SQL Arcade`):** Defeat `1` Bug Boss (click the buggy line or pick the breaking test case) or step through `1` SQL execution pipeline — feeds your **28-day Study Heatmap** automatically!
 
+## Full-Stack Backend (`server/`) — Zero External Dependencies
+
+Start the real Node.js + native SQLite (`node:sqlite`) backend API alongside Vite:
+
+```bash
+npm run server      # Starts API at http://127.0.0.1:4000 (auto-proxied via Vite /api)
+npm run test:api    # Runs 22 end-to-end backend integration tests
+```
+
+- **Auth & Security:** `scryptSync` + 16-byte random salt + `timingSafeEqual`, CSPRNG revocable session tokens (SHA-256 hashed in SQLite), rate limiting, `128 KB` body cap, security headers
+- **Database (`server/data/dsaquest.db`):** WAL-mode SQLite (`users`, `sessions`, `progress_snapshots`, `submissions`) with prepared statements only
+- **Endpoints:** `GET /api/health`, `POST /api/auth/{register,login,logout}`, `GET /api/auth/me`, `GET/PUT /api/progress`, `POST /api/execute` (`node:vm` JS w/ timeout, `:memory:` SQLite, host Python w/ timeout, honest `501` for unavailable `g++`), `GET /api/submissions`, `GET /api/leaderboard`, `GET /api/analytics`
+- **Graceful Static Fallback:** On GitHub Pages without a backend, the app seamlessly uses `localStorage`, auto-saved editor drafts, Pyodide WASM, and `sql.js` WASM with zero console errors.
+
 ## Run Locally
 
 ```bash
@@ -88,9 +102,9 @@ npm run build
 npm run preview
 ```
 
-## Verification (v1.1.0)
+## Verification (v2.0.0)
 
-- **480/480 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `410/410` Trainer, Placement, Arena & Editorial tests (`397` Pattern Arcade problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, `20` SQL Arcade challenges, `5` live SQLite sandbox queries, `10` multi-lang Code Arena stubs & JS test solutions, `12` multi-lang playbook templates, `4` Mock tracks, `14` Complexity drills vs `10⁸` budget, SM-2 `1d → 3d → 7d → 14d` scheduler, strict JSON backup validation, Core Patterns isolation)
+- **502/502 automated full-stack checks**: `22/22` backend API integration tests (SQLite, `scrypt` auth, revocable sessions, cloud sync, `node:vm` JS/TLE, `:memory:` SQLite/`ATTACH` block, honest C++ `501`, submission history, leaderboard privacy, analytics) + `70/70` Studio trace & integrity checks + `410/410` Trainer, Placement, Arena & Editorial tests
 - **Production build:** `✓ 2054 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,164.2 kB` total, main bundle `376.05 kB` / `121.20 kB` gzipped)
 - **Subpath integrity:** Verified `7` HTML refs + `16` lazy chunk refs under `base: '/DSA-Animation-/'` — `0` missing assets
 - **GitHub Pages Auto-Deploy**: `.github/workflows/deploy.yml` builds cleanly on every push to `main` (requires **Settings → Pages → Source: GitHub Actions** enabled once in the repository)

@@ -7,6 +7,9 @@ import { TopNav } from './components/TopNav';
 import { DashboardView } from './components/DashboardView';
 import { CommandPalette } from './components/CommandPalette';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { AuthModal } from './components/AuthModal';
+import { LeaderboardModal } from './components/LeaderboardModal';
+import { api, getStoredToken, setStoredToken } from './utils/apiClient';
 
 // Code-split heavy views for instant initial page load
 const A2ZSheetView = lazy(() => import('./components/A2ZSheetView').then((m) => ({ default: m.A2ZSheetView })));
@@ -78,8 +81,68 @@ export default function App() {
   const [searchTrigger] = useState(0);
   const [drawerProblem, setDrawerProblem] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [lbOpen, setLbOpen] = useState(false);
+  const [apiStatus, setApiStatus] = useState({ online: false, runtimes: null });
+  const [user, setUser] = useState(null);
+  const [syncState, setSyncState] = useState('idle');
 
   const activeModule = MODULES.find((m) => m.id === activeModuleId) || MODULES[0];
+
+  // Probe backend API once on boot (zero console errors when static/offline)
+  useEffect(() => {
+    let alive = true;
+    api.checkHealth().then(async (res) => {
+      if (!alive || !res.ok || !res.data?.ok) return;
+      setApiStatus({ online: true, runtimes: res.data.runtimes || null });
+      if (getStoredToken()) {
+        const me = await api.me();
+        if (alive && me.ok) setUser(me.data.user);
+        else if (alive) setStoredToken('');
+      }
+    });
+    return () => { alive = false; };
+  }, []);
+
+  // Debounced cloud progress auto-sync when signed in
+  useEffect(() => {
+    if (!apiStatus.online || !user) return;
+    const id = setTimeout(async () => {
+      setSyncState('syncing');
+      const res = await api.saveProgress(progress);
+      if (res.ok) {
+        setSyncState('synced');
+        setUser((u) => (u ? { ...u, xp: res.data.xp, streak: res.data.streak } : u));
+      } else {
+        setSyncState('idle');
+      }
+    }, 1400);
+    return () => clearTimeout(id);
+  }, [progress, apiStatus.online, user?.id]);
+
+  const handleSyncNow = async () => {
+    if (!apiStatus.online || !user) return;
+    setSyncState('syncing');
+    const res = await api.saveProgress(progress);
+    if (res.ok) {
+      setSyncState('synced');
+      setUser((u) => (u ? { ...u, xp: res.data.xp, streak: res.data.streak } : u));
+    } else {
+      setSyncState('idle');
+    }
+  };
+
+  const handleAuthChange = async (nextUser) => {
+    setUser(nextUser);
+    if (nextUser && apiStatus.online) {
+      const cloud = await api.getProgress();
+      if (cloud.ok && cloud.data?.progress) {
+        importProgress(JSON.stringify(cloud.data.progress));
+      } else {
+        await api.saveProgress(progress);
+      }
+    }
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -173,6 +236,10 @@ export default function App() {
           }}
           progress={progress}
           onQuickSearch={() => setPaletteOpen(true)}
+          apiStatus={apiStatus}
+          user={user}
+          onOpenAuth={() => setAuthOpen(true)}
+          onOpenLeaderboard={() => setLbOpen(true)}
         />
 
         <main className="flex-1 w-full max-w-[1560px] mx-auto px-4 py-6 sm:px-6">
@@ -227,7 +294,7 @@ export default function App() {
 
               {activeView === 'arena' && (
                 <motion.div key="arena" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <CodeArenaView onSolveChallenge={toggleProblem} />
+                  <CodeArenaView onSolveChallenge={toggleProblem} apiStatus={apiStatus} user={user} />
                 </motion.div>
               )}
 
@@ -329,6 +396,25 @@ export default function App() {
           open={paletteOpen}
           onClose={() => setPaletteOpen(false)}
           onNavigate={handlePaletteNavigate}
+        />
+
+        {/* Cloud Auth & Sync Modal */}
+        <AuthModal
+          open={authOpen}
+          onClose={() => setAuthOpen(false)}
+          apiStatus={apiStatus}
+          user={user}
+          onAuthChange={handleAuthChange}
+          onSyncNow={handleSyncNow}
+          syncState={syncState}
+        />
+
+        {/* Live Leaderboard & Server Analytics Modal */}
+        <LeaderboardModal
+          open={lbOpen}
+          onClose={() => setLbOpen(false)}
+          apiStatus={apiStatus}
+          user={user}
         />
       </div>
     </MotionConfig>
