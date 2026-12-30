@@ -341,6 +341,36 @@ export function ProblemDrawer({
                     </div>
                   )}
 
+                  {/* Similar Pattern Problems Recommender */}
+                  {(() => {
+                    const similar = ALL_A2Z_PROBLEMS.filter(
+                      (p) => p.id !== problem.id && p.pattern === problem.pattern
+                    ).slice(0, 3);
+                    if (!similar.length) return null;
+                    return (
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                          Similar Pattern Cluster ({problem.pattern})
+                        </div>
+                        <div className="space-y-1.5">
+                          {similar.map((sp) => (
+                            <button
+                              key={sp.id}
+                              type="button"
+                              onClick={() => onSelectProblem?.(sp)}
+                              className="w-full flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#10131a] px-3 py-2 text-left text-xs hover:border-sky-400/40 transition-colors"
+                            >
+                              <span className="text-zinc-200 font-semibold truncate">{sp.title}</span>
+                              <span className={`shrink-0 font-mono text-[10px] ${sp.difficulty === 'Easy' ? 'text-emerald-400' : sp.difficulty === 'Hard' ? 'text-rose-400' : 'text-amber-400'}`}>
+                                {sp.difficulty}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   {/* Practice Links */}
                   <div className="space-y-2">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">

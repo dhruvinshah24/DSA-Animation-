@@ -61,6 +61,8 @@ export function CodeArenaView({ onSolveChallenge, apiStatus, user }) {
   const [execEngine, setExecEngine] = useState('');
   const [submissions, setSubmissions] = useState([]);
   const [showSubs, setShowSubs] = useState(false);
+  const [customArgsText, setCustomArgsText] = useState('');
+  const [customResult, setCustomResult] = useState(null);
   const preRef = useRef(null);
   const gutterRef = useRef(null);
 
@@ -83,6 +85,8 @@ export function CodeArenaView({ onSolveChallenge, apiStatus, user }) {
     setShowHint(false);
     setShowSolution(false);
     setExecEngine('');
+    setCustomResult(null);
+    setCustomArgsText(isSql ? '' : JSON.stringify(ch.tests[0].args));
     if (user && apiStatus?.online) {
       api.getSubmissions(isSql ? sqlCh.id : ch.id).then((res) => {
         if (res.ok) setSubmissions(res.data.submissions || []);
@@ -125,6 +129,45 @@ export function CodeArenaView({ onSolveChallenge, apiStatus, user }) {
       setTimeout(() => setCopied(false), 1500);
     } catch {
       // Clipboard unavailable
+    }
+  };
+
+  const runCustomCase = async () => {
+    if (isSql || lang === 'cpp') return;
+    setCustomResult(null);
+    let parsedArgs;
+    try {
+      parsedArgs = JSON.parse(customArgsText);
+      if (!Array.isArray(parsedArgs)) throw new Error('Input must be a JSON array of arguments, e.g. [[2,7,11], 9].');
+    } catch (e) {
+      setCustomResult({ error: e.message || 'Invalid JSON arguments.' });
+      return;
+    }
+    try {
+      const refFn = new Function(`${ch.solution.js}\nreturn ${ch.fnName};`)();
+      const expected = refFn(...parsedArgs.map((a) => (Array.isArray(a) ? structuredClone(a) : a)));
+      const oneTest = [{ args: parsedArgs, expected }];
+      if (lang === 'js') {
+        const userFn = new Function(`${code}\nreturn ${ch.fnName};`)();
+        const actual = userFn(...parsedArgs.map((a) => (Array.isArray(a) ? structuredClone(a) : a)));
+        const passed = JSON.stringify(actual) === JSON.stringify(expected);
+        setCustomResult({ passed, actual, expected });
+        if (passed) sfx.success(); else sfx.error();
+      } else if (lang === 'python') {
+        setRunning(true);
+        const out = await runPythonTests(code, ch.pyFn, oneTest, setStatusMsg);
+        setStatusMsg('');
+        setRunning(false);
+        if (out.error) setCustomResult({ error: out.error });
+        else {
+          const r = out.results?.[0];
+          setCustomResult({ passed: Boolean(r?.passed), actual: r?.actual, expected });
+          if (r?.passed) sfx.success(); else sfx.error();
+        }
+      }
+    } catch (e) {
+      setRunning(false);
+      setCustomResult({ error: e?.message || 'Error executing custom input.' });
     }
   };
 
@@ -529,6 +572,40 @@ export function CodeArenaView({ onSolveChallenge, apiStatus, user }) {
               <div className="rounded-xl border border-white/[0.07] bg-[#05070c] p-3 font-mono text-[11px] text-sky-300 space-y-1">
                 <div className="text-zinc-500 uppercase text-[10px]">stdout</div>
                 {logs.map((l, i) => <div key={i}>{l}</div>)}
+              </div>
+            )}
+
+            {!isSql && lang !== 'cpp' && (
+              <div className="pt-2 border-t border-white/[0.07] space-y-2">
+                <div className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-zinc-400">
+                  + Custom Test Case (Auto-Checked vs Optimal)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    value={customArgsText}
+                    onChange={(e) => setCustomArgsText(e.target.value)}
+                    placeholder='[[2,7,11,15], 9]'
+                    className="flex-1 min-w-[160px] rounded-lg border border-white/[0.1] bg-[#05070c] px-2.5 py-1.5 font-mono text-[11px] text-zinc-100 focus:border-sky-400 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={running}
+                    onClick={runCustomCase}
+                    className="rounded-lg border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 font-mono text-[11px] font-bold text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+                  >
+                    Run Custom
+                  </button>
+                </div>
+                {customResult && (
+                  customResult.error ? (
+                    <div className="rounded-lg border border-rose-400/35 bg-rose-500/10 px-2.5 py-1.5 font-mono text-[11px] text-rose-200">{customResult.error}</div>
+                  ) : (
+                    <div className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] ${customResult.passed ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200' : 'border-rose-400/35 bg-rose-500/10 text-rose-200'}`}>
+                      {customResult.passed ? 'PASS ✓' : 'FAIL ✕'} · actual: {JSON.stringify(customResult.actual)} · expected: {JSON.stringify(customResult.expected)}
+                    </div>
+                  )
+                )}
               </div>
             )}
 

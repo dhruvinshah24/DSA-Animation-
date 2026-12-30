@@ -1,6 +1,6 @@
 # DSA Quest — Visual Striver A2Z Studio
 
-[![Release](https://img.shields.io/badge/Release-v2.0.0%20Full--Stack-emerald?style=for-the-badge)](#verification-v200)
+[![Release](https://img.shields.io/badge/Release-v2.1.0%20Full--Stack-emerald?style=for-the-badge)](#verification-v210)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=for-the-badge)](https://dhruvinshah24.github.io/DSA-Animation-/)
 [![Problems](https://img.shields.io/badge/Striver%20A2Z-397%20Problems-34d399?style=for-the-badge)](#features)
 [![Visualizers](https://img.shields.io/badge/Studio%20Visualizers-44%20Animated-a78bfa?style=for-the-badge)](#features)
@@ -53,7 +53,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
   - **Timed Mock Interview Simulator**: Distraction-free `45-min` Full & `15-min` Sprint rounds across 4 tracks (SWE Arrays, Graphs & DP, Mixed A2Z, Analyst Arrays + SQL) with phase checklist timers, progressive hints (`−15 XP`), edge-case checklist, and post-round scorecard
   - **Constraint-to-Complexity “Speed Decoder”**: `60s` drill with visual **`10⁸` ops/sec TLE Bar** (`Safe` vs `TLE`) across `14` real interview constraints
   - **Constraint → Algorithm Decoder**, Brute → Optimal Ladders, and Edge-Case Armor checklist
-- **Multi-Language Code Arena (`10` DSA + `5` SQLite Challenges)**:
+- **Multi-Language Code Arena (`20` DSA + `5` SQLite Challenges + Custom Test Cases)**:
   - **Python (Live Pyodide WASM)** — real in-browser Python 3 execution against test cases (lazy-loaded on first run, `0 kB` added to bundle)
   - **SQL (Live SQLite WASM via `sql.js`)** — execute real queries on seeded interview tables with rendered result tables & exact-match checks
   - **C++ (Editorial Workbench)** — blank starter stubs, hidden optimal solution toggle, Copy, and 1-click external compiler launch
@@ -79,8 +79,9 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 Start the real Node.js + native SQLite (`node:sqlite`) backend API alongside Vite:
 
 ```bash
+npm run fullstack   # Launches BOTH SQLite API (4000) + Vite Frontend (5173) together
 npm run server      # Starts API at http://127.0.0.1:4000 (auto-proxied via Vite /api)
-npm run test:api    # Runs 22 end-to-end backend integration tests
+npm run test:api    # Runs 25 end-to-end backend integration tests
 ```
 
 - **Auth & Security:** `scryptSync` + 16-byte random salt + `timingSafeEqual`, CSPRNG revocable session tokens (SHA-256 hashed in SQLite), rate limiting, `128 KB` body cap, security headers
@@ -102,9 +103,9 @@ npm run build
 npm run preview
 ```
 
-## Verification (v2.0.0)
+## Verification (v2.1.0)
 
-- **502/502 automated full-stack checks**: `22/22` backend API integration tests (SQLite, `scrypt` auth, revocable sessions, cloud sync, `node:vm` JS/TLE, `:memory:` SQLite/`ATTACH` block, honest C++ `501`, submission history, leaderboard privacy, analytics) + `70/70` Studio trace & integrity checks + `410/410` Trainer, Placement, Arena & Editorial tests
+- **594/594 automated full-stack checks**: `25/25` backend API integration tests (SQLite, `scrypt` auth, revocable sessions, cloud sync, `node:vm` JS/TLE, `:memory:` SQLite/`ATTACH` block, honest C++ `501`, submission history, leaderboard privacy, `/api/export`, `/api/u/:username`, analytics) + `70/70` Studio trace & integrity checks + `499/499` Trainer, Placement, Arena (`20` DSA + `5` SQLite) & Editorial tests
 - **Production build:** `✓ 2054 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,164.2 kB` total, main bundle `376.05 kB` / `121.20 kB` gzipped)
 - **Subpath integrity:** Verified `7` HTML refs + `16` lazy chunk refs under `base: '/DSA-Animation-/'` — `0` missing assets
 - **GitHub Pages Auto-Deploy**: `.github/workflows/deploy.yml` builds cleanly on every push to `main` (requires **Settings → Pages → Source: GitHub Actions** enabled once in the repository)

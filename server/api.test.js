@@ -138,6 +138,15 @@ try {
   const ana = await req('GET', '/api/analytics', { token });
   assert(ana.status === 200 && ana.data.acceptedDistinct >= 2 && Array.isArray(ana.data.byLanguage), 'api:analytics', JSON.stringify(ana));
 
+  const exp = await req('GET', '/api/export', { token });
+  assert(exp.status === 200 && exp.data.user?.username === 'alice_dev' && Array.isArray(exp.data.submissions), 'api:export-archive', JSON.stringify(exp));
+
+  const pub = await req('GET', '/api/u/alice_dev');
+  assert(pub.status === 200 && pub.data.profile?.username === 'alice_dev' && !('email' in pub.data.profile), 'api:public-profile-safe', JSON.stringify(pub));
+
+  const pub404 = await req('GET', '/api/u/nobody_here_xyz');
+  assert(pub404.status === 404, 'api:public-profile-404', JSON.stringify(pub404));
+
   // 11. Logout revokes session token
   const out = await req('POST', '/api/auth/logout', { token });
   assert(out.status === 200 && out.data.ok === true, 'api:logout-ok', JSON.stringify(out));

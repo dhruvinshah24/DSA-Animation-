@@ -1,5 +1,6 @@
 // Multi-language Code Arena challenges (Python, C++, JavaScript) with REAL blank starter stubs
 // + separate optimal Solutions + live SQLite SQL Workbench problems!
+import { ARENA_EXTRA_CHALLENGES } from './arenaExtra.js';
 
 export const ARENA_CHALLENGES = [
   {
@@ -591,6 +592,7 @@ int longestCommonSubsequence(string a, string b) {
       { args: ['abc', 'def'], expected: 0 },
     ],
   },
+  ...ARENA_EXTRA_CHALLENGES,
 ];
 
 // Real runnable SQLite interview challenges (executed in-browser via lazy-loaded sql.js WASM!)

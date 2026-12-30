@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "server": "node server/index.js",
+    "fullstack": "node scripts/dev-fullstack.mjs",
     "test:api": "node server/api.test.js"
   },
   "dependencies": {

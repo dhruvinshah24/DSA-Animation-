@@ -9,6 +9,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthModal } from './components/AuthModal';
 import { LeaderboardModal } from './components/LeaderboardModal';
+import { saveLastSession } from './components/FocusGoalStrip';
 import { api, getStoredToken, setStoredToken } from './utils/apiClient';
 
 // Code-split heavy views for instant initial page load
@@ -167,6 +168,7 @@ export default function App() {
       setActiveModuleId(resolvedMod);
       if (resolvedProb) {
         setActiveProblemId(resolvedProb);
+        saveLastSession({ view: 'studio', moduleId: resolvedMod, problemId: resolvedProb, label: PROBLEMS[resolvedProb]?.title || resolvedProb, sub: `Visualizer · ${resolvedMod}` });
       } else {
         const mod = MODULES.find((m) => m.id === resolvedMod);
         if (mod?.problemIds?.[0]) setActiveProblemId(mod.problemIds[0]);

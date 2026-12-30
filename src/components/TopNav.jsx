@@ -23,7 +23,7 @@ const TABS = [
   { id: 'foundations', label: 'Foundations', icon: BookOpen, badge: 19 },
   { id: 'logic', label: 'Logic Gym', icon: Brain },
   { id: 'sheet', label: 'A2Z Sheet', icon: ListChecks, badge: TOTAL_COUNTS.problems },
-  { id: 'arena', label: 'Code Arena', icon: Terminal, badge: 10 },
+  { id: 'arena', label: 'Code Arena', icon: Terminal, badge: 20 },
   { id: 'studio', label: 'Visualizer', icon: PlaySquare },
 ];
 

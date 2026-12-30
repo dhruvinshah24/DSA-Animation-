@@ -21,6 +21,7 @@ import { DIFFICULTY_STYLES } from '../data/problems';
 import { HeroLiveShowcase } from './HeroLiveShowcase';
 import { StudyHeatmap } from './StudyHeatmap';
 import { BrainWarmupCard } from './BrainWarmupCard';
+import { FocusGoalStrip } from './FocusGoalStrip';
 import { AHA_LADDERS } from '../data/ahaLadders';
 import { BUG_BOSSES } from '../data/bugBosses';
 import { SQL_CHALLENGES } from '../data/sqlData';
@@ -172,6 +173,12 @@ export function DashboardView({
           <HeroLiveShowcase onTryFoundations={() => onLaunchViz('foundations')} />
         </div>
       </section>
+
+      {/* ── Resume Session · Daily Goal · 25m Focus Timer ──────────────── */}
+      <FocusGoalStrip
+        progress={progress}
+        onResume={(s) => onLaunchViz(s.view || 'studio', s.moduleId || 'arrays', s.problemId || 'two-sum')}
+      />
 
       {/* ── 2-Column Bento: Mastery Progress + 28-Day Heatmap ─────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1.15fr_0.85fr] gap-5">

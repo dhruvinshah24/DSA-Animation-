@@ -302,6 +302,39 @@ export function createApiServer({ dbPath } = {}) {
         });
       }
 
+      // ── Export Authenticated User Archive (JSON) ─────────────────────────
+      if (method === 'GET' && pathname === '/api/export') {
+        const auth = getAuthUser(req);
+        if (!auth) return send(res, 401, { error: 'Authentication required.' });
+        const snap = stmt.getProgress.get(auth.id);
+        const subs = stmt.listSubmissions.all(auth.id, 100);
+        return send(res, 200, {
+          exportedAt: new Date().toISOString(),
+          user: { id: auth.id, username: auth.username, xp: auth.xp, streak: auth.streak },
+          progress: snap ? JSON.parse(snap.payload_json) : null,
+          submissions: subs,
+        });
+      }
+
+      // ── Public Profile Endpoint (never leaks email/hash) ─────────────────
+      if (method === 'GET' && pathname.startsWith('/api/u/')) {
+        const uname = decodeURIComponent(pathname.slice('/api/u/'.length)).trim();
+        const u = stmt.findUserByUsername.get(uname);
+        if (!u) return send(res, 404, { error: 'User not found.' });
+        const solved = stmt.userAcceptedDistinct.get(u.id);
+        const byLang = stmt.userSubStats.all(u.id);
+        return send(res, 200, {
+          profile: {
+            username: u.username,
+            xp: u.xp,
+            streak: u.streak,
+            joinedAt: u.created_at,
+            acceptedDistinct: solved?.solved_distinct || 0,
+            byLanguage: byLang,
+          },
+        });
+      }
+
       return send(res, 404, { error: `Route not found: ${method} ${pathname}` });
     } catch (err) {
       const code = err?.status || 500;
