@@ -15,7 +15,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 
 ## Features
 
-- **Overview Dashboard**: Live looping Hero Visualizer (Sorting, Binary Search, DP Cache), mastery ring, Easy/Medium/Hard progress bars, XP rank progression, **Today's 10-Min Brain Warmup** (SM-2 spaced repetition `1d → 3d → 7d → 14d` pulling from missed Pattern Arcade questions, failed Bug Bosses, SQL Arcade misses, Mock rounds, and problems marked Need Review), **Placement Readiness Breakdown** (Core Patterns, Bug Hunter 15, Aha! Ladders 12, SQL Arcade 20, Mock Rounds), **28-day Study Consistency Heatmap**, Daily Random Challenge Spinner, and **validated JSON Backup/Restore**.
+- **Overview Dashboard (Bento Command Center)**: Aurora obsidian hero with live 4-mode Showcase (**Sorting, Binary Search, DP Cache & Graph BFS wave**), **Continue Session** resume card, configurable **Daily Goal (`3/5/10`)**, **25-Min Deep Focus Timer**, gradient mastery ring, Easy/Medium/Hard progress bars, XP rank progression, **Today's 10-Min Brain Warmup** (SM-2 spaced repetition `1d → 3d → 7d → 14d` pulling from missed Pattern Arcade questions, failed Bug Bosses, SQL Arcade misses, Mock rounds, and problems marked Need Review), **5-Track Placement Readiness Bento** (Core Patterns `44/44`, Bug Hunter `15`, Aha! Ladders `12`, SQL Arcade `20`, Mock Rounds), **28-day Study Consistency Heatmap** (local timezone synced), Daily Random Challenge Spinner, filterable 18-step roadmap, and **validated JSON Backup/Restore**.
 - **Foundations Academy (19 Interactive Labs)**: Hands-on animated playgrounds with analogies, logic breakdowns, Big-O tables, copyable C++/Java/Python patterns, common traps, and an interactive **Spot the Pattern** drill quiz:
   - 1D Arrays, 2D Arrays & Spiral Matrix (4-wall peeler)
   - Two Pointers, Sliding Window, Sorting Race (all 5 side-by-side), Binary Search (1–64 game)
@@ -26,7 +26,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 - **Complete Striver A2Z Sheet Tracker (18 Steps · 52 Sections · 397 Problems)**:
   - Sticky syllabus sidebar with per-step progress bars
   - Instant search (`/`), difficulty & status filters (`All / Todo / Solved / Saved / Interactive`)
-  - Full-screen Split-Pane Study Workspace for every problem with Key Insight, Mental Model, 4-Step Thinking Blueprint, Edge Cases & Traps, **multi-language reusable pattern editorial (`C++`, `Python`, `Java` + `SQL` analogues)**, practice links, auto-saved personal notes, and `←` / `→` keyboard stepping
+  - Full-screen Split-Pane Study Workspace for every problem with Key Insight, Mental Model, 4-Step Thinking Blueprint, Edge Cases & Traps, **multi-language reusable pattern editorial (`C++`, `Python`, `Java` + `SQL` analogues)**, **Similar Pattern Cluster recommender** (3 sibling problems), practice links, auto-saved personal notes, and `←` / `→` keyboard stepping
 - **Step-by-Step Dry-Run Visualizer (44 Studio Problems)**:
   - Play, Pause, Step Forward/Back, Reset, timeline scrubber, speed slider (`0.5x`–`2x`), custom inputs with inline validation, live Variables & State watch, and synced **C++ / Java / Python** syntax-highlighted code
   - **Predict the Next Step Mode** pauses at decision points to quiz you before revealing the animation
@@ -86,26 +86,43 @@ npm run test:api    # Runs 25 end-to-end backend integration tests
 
 - **Auth & Security:** `scryptSync` + 16-byte random salt + `timingSafeEqual`, CSPRNG revocable session tokens (SHA-256 hashed in SQLite), rate limiting, `128 KB` body cap, security headers
 - **Database (`server/data/dsaquest.db`):** WAL-mode SQLite (`users`, `sessions`, `progress_snapshots`, `submissions`) with prepared statements only
-- **Endpoints:** `GET /api/health`, `POST /api/auth/{register,login,logout}`, `GET /api/auth/me`, `GET/PUT /api/progress`, `POST /api/execute` (`node:vm` JS w/ timeout, `:memory:` SQLite, host Python w/ timeout, honest `501` for unavailable `g++`), `GET /api/submissions`, `GET /api/leaderboard`, `GET /api/analytics`
+- **Endpoints:** `GET /api/health`, `POST /api/auth/{register,login,logout}`, `GET /api/auth/me`, `GET/PUT /api/progress`, `POST /api/execute` (`node:vm` JS w/ timeout, `:memory:` SQLite, host Python w/ timeout, honest `501` for unavailable `g++`), `GET /api/submissions`, `GET /api/leaderboard`, `GET /api/analytics`, `GET /api/export`, `GET /api/u/:username`
 - **Graceful Static Fallback:** On GitHub Pages without a backend, the app seamlessly uses `localStorage`, auto-saved editor drafts, Pyodide WASM, and `sql.js` WASM with zero console errors.
 
 ## Run Locally
 
+**Prerequisites:**
+- **Node.js `22.5+`** (required for the built-in `node:sqlite` backend API; frontend-only mode works on Node `18+`)
+- *(Optional)* Python 3 on `PATH` for host Python execution (otherwise Pyodide WASM runs Python automatically in the browser)
+
 ```bash
+# 1. Clone and install dependencies
+git clone https://github.com/dhruvinshah24/DSA-Animation-.git
+cd DSA-Animation-
 npm install
+
+# 2a. Start FULL-STACK (SQLite API :4000 + Vite Frontend :5173)
+npm run fullstack
+
+# 2b. OR start frontend only (local / WASM mode)
 npm run dev
 ```
 
-Build for production:
+Open these URLs in your browser:
+- **App URL:** `http://127.0.0.1:5173/DSA-Animation-/` *(note the `/DSA-Animation-/` subpath)*
+- **API Health (when running `fullstack` / `server`):** `http://127.0.0.1:4000/api/health`
+
+Run tests & production build:
 
 ```bash
-npm run build
-npm run preview
+npm run test:api    # 25 end-to-end backend API integration tests
+npm run build       # Builds optimized production bundle to dist/
+npm run preview     # Previews dist/ at http://localhost:4173/DSA-Animation-/
 ```
 
 ## Verification (v2.2.0)
 
 - **597/597 automated full-stack checks**: `25/25` backend API integration tests + `70/70` Studio trace & integrity checks + `502/502` Trainer, Placement, Arena (`20` DSA + `5` SQLite), Editorial & v2.2.0 regression tests (`Object.keys(PROBLEMS)` Core Patterns `44/44`, modal `Escape` handlers, Command Palette counts)
-- **Production build:** `✓ 2054 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,164.2 kB` total, main bundle `376.05 kB` / `121.20 kB` gzipped)
+- **Production build:** `✓ 2062 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,252.6 kB` total, main bundle `402.95 kB` / `127.83 kB` gzipped)
 - **Subpath integrity:** Verified `7` HTML refs + `16` lazy chunk refs under `base: '/DSA-Animation-/'` — `0` missing assets
 - **GitHub Pages Auto-Deploy**: `.github/workflows/deploy.yml` builds cleanly on every push to `main` (requires **Settings → Pages → Source: GitHub Actions** enabled once in the repository)
