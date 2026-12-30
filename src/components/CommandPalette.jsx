@@ -25,7 +25,9 @@ const QUICK_VIEWS = [
   { id: 'v-complexity', group: 'Jump to Page', title: 'Constraint-to-Complexity Speed Decoder', sub: '60s drill vs the 10⁸ ops/sec TLE judge limit', icon: Brain, action: { type: 'logicTab', tab: 'complexity' } },
   { id: 'v-decoder', group: 'Jump to Page', title: 'Constraint Decoder & Optimization Ladders', sub: 'Map n ≤ 10⁵ / 10⁹ constraints directly to optimal algorithms', icon: Brain, action: { type: 'logicTab', tab: 'decoder' } },
   { id: 'v-sheet', group: 'Jump to Page', title: 'Complete Striver A2Z Sheet', sub: 'All 18 steps & 397 problems tracker', icon: ListChecks, action: { type: 'view', view: 'sheet' } },
-  { id: 'v-arena', group: 'Jump to Page', title: 'Live Code Arena (10 Challenges)', sub: 'Write, run & test real JavaScript solutions', icon: Terminal, action: { type: 'view', view: 'arena' } },
+  { id: 'v-arena', group: 'Jump to Page', title: 'Live Code Arena (20 DSA + 5 SQLite)', sub: 'Python (Pyodide/Server), SQLite, C++ editorial & JS w/ custom tests', icon: Terminal, action: { type: 'view', view: 'arena' } },
+  { id: 'v-auth', group: 'Jump to Page', title: 'Cloud Account & Sync', sub: 'Sign in, sync progress to SQLite & manage session', icon: LayoutDashboard, action: { type: 'auth' } },
+  { id: 'v-lb', group: 'Jump to Page', title: 'Global Leaderboard & Analytics', sub: 'Top XP coders, language accuracy & recent submissions', icon: ListChecks, action: { type: 'leaderboard' } },
   { id: 'v-lab', group: 'Jump to Page', title: 'Concept Labs & Sorting Race', sub: 'Playgrounds & Dijkstra / Heap labs', icon: FlaskConical, action: { type: 'view', view: 'lab' } },
   { id: 'v-viz', group: 'Jump to Page', title: 'Step-by-Step Dry-Run Visualizer', sub: 'Play/pause animations synced with C++/Java/Python', icon: Play, action: { type: 'view', view: 'studio' } },
 ];

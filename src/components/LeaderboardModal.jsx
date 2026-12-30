@@ -10,6 +10,15 @@ export function LeaderboardModal({ open, onClose, apiStatus, user }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  useEffect(() => {
     if (!open || !apiStatus?.online) return;
     setLoading(true);
     Promise.all([

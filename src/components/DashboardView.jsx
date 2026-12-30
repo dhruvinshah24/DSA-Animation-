@@ -17,7 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { A2Z_STEPS, ALL_A2Z_PROBLEMS, TOTAL_COUNTS, getLevelInfo } from '../data/a2zCatalog';
-import { DIFFICULTY_STYLES } from '../data/problems';
+import { PROBLEMS, DIFFICULTY_STYLES } from '../data/problems';
 import { HeroLiveShowcase } from './HeroLiveShowcase';
 import { StudyHeatmap } from './StudyHeatmap';
 import { BrainWarmupCard } from './BrainWarmupCard';
@@ -156,7 +156,7 @@ export function DashboardView({
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-2">
               {[
                 { val: TOTAL_COUNTS.problems, label: 'A2Z Probs' },
-                { val: TOTAL_COUNTS.visualizers || 44, label: 'Dry Runs' },
+                { val: Object.keys(PROBLEMS).length, label: 'Dry Runs' },
                 { val: 19, label: 'Labs' },
                 { val: 15, label: 'Bug Bosses' },
                 { val: 20, label: 'SQL Drills' },
@@ -282,8 +282,8 @@ export function DashboardView({
               label: 'Core Patterns',
               icon: Zap,
               iconCls: 'text-cyan-400',
-              done: Object.keys(progress.problems || {}).filter((k) => progress.problems[k] && !k.startsWith('arena-')).length,
-              total: TOTAL_COUNTS.visualizers || 44,
+              done: Object.keys(PROBLEMS).filter((id) => progress.problems?.[id]).length,
+              total: Object.keys(PROBLEMS).length,
               bar: 'bg-cyan-400',
               onClick: () => onLaunchViz('studio'),
             },

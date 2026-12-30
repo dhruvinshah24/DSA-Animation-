@@ -1,6 +1,6 @@
 # DSA Quest — Visual Striver A2Z Studio
 
-[![Release](https://img.shields.io/badge/Release-v2.1.0%20Full--Stack-emerald?style=for-the-badge)](#verification-v210)
+[![Release](https://img.shields.io/badge/Release-v2.2.0%20Full--Stack-emerald?style=for-the-badge)](#verification-v220)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=for-the-badge)](https://dhruvinshah24.github.io/DSA-Animation-/)
 [![Problems](https://img.shields.io/badge/Striver%20A2Z-397%20Problems-34d399?style=for-the-badge)](#features)
 [![Visualizers](https://img.shields.io/badge/Studio%20Visualizers-44%20Animated-a78bfa?style=for-the-badge)](#features)
@@ -103,9 +103,9 @@ npm run build
 npm run preview
 ```
 
-## Verification (v2.1.0)
+## Verification (v2.2.0)
 
-- **594/594 automated full-stack checks**: `25/25` backend API integration tests (SQLite, `scrypt` auth, revocable sessions, cloud sync, `node:vm` JS/TLE, `:memory:` SQLite/`ATTACH` block, honest C++ `501`, submission history, leaderboard privacy, `/api/export`, `/api/u/:username`, analytics) + `70/70` Studio trace & integrity checks + `499/499` Trainer, Placement, Arena (`20` DSA + `5` SQLite) & Editorial tests
+- **597/597 automated full-stack checks**: `25/25` backend API integration tests + `70/70` Studio trace & integrity checks + `502/502` Trainer, Placement, Arena (`20` DSA + `5` SQLite), Editorial & v2.2.0 regression tests (`Object.keys(PROBLEMS)` Core Patterns `44/44`, modal `Escape` handlers, Command Palette counts)
 - **Production build:** `✓ 2054 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,164.2 kB` total, main bundle `376.05 kB` / `121.20 kB` gzipped)
 - **Subpath integrity:** Verified `7` HTML refs + `16` lazy chunk refs under `base: '/DSA-Animation-/'` — `0` missing assets
 - **GitHub Pages Auto-Deploy**: `.github/workflows/deploy.yml` builds cleanly on every push to `main` (requires **Settings → Pages → Source: GitHub Actions** enabled once in the repository)

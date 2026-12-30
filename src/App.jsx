@@ -217,6 +217,10 @@ export default function App() {
       setActiveView('foundations');
     } else if (action.type === 'problem') {
       setDrawerProblem(action.problem);
+    } else if (action.type === 'auth') {
+      setAuthOpen(true);
+    } else if (action.type === 'leaderboard') {
+      setLbOpen(true);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

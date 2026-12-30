@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Cloud, CloudOff, LogOut, RefreshCw, User, ShieldCheck, Loader2 } from 'lucide-react';
 import { api, setStoredToken } from '../utils/apiClient';
@@ -10,6 +10,15 @@ export function AuthModal({ open, onClose, apiStatus, user, onAuthChange, onSync
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
