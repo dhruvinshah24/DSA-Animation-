@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { A2Z_STEPS, ALL_A2Z_PROBLEMS } from '../data/a2zCatalog';
 import { getPlaybookForProblem } from '../data/patternPlaybooks';
+import { getMultiTemplates } from '../data/patternTemplates';
 import { DIFFICULTY_STYLES } from '../data/problems';
 import { HighlightedCode } from '../utils/syntaxHighlight';
 
@@ -42,6 +43,7 @@ export function ProblemDrawer({
 }) {
   const [draftNote, setDraftNote] = useState(note || '');
   const [copied, setCopied] = useState(false);
+  const [tplLang, setTplLang] = useState('cpp');
 
   useEffect(() => {
     setDraftNote(note || '');
@@ -61,6 +63,11 @@ export function ProblemDrawer({
   const nextProb = idx >= 0 && idx < ALL_A2Z_PROBLEMS.length - 1 ? ALL_A2Z_PROBLEMS[idx + 1] : null;
   const stepMeta = problem ? A2Z_STEPS.find((s) => s.id === problem.stepId) : null;
   const playbook = problem ? getPlaybookForProblem(problem) : null;
+  const multiTemplates = playbook ? getMultiTemplates(playbook, problem?.pattern || '') : null;
+  const effTplLang = tplLang === 'sql' && !multiTemplates?.sql ? 'cpp' : tplLang;
+  const activeTemplateCode = multiTemplates
+    ? (multiTemplates[effTplLang] || multiTemplates.cpp)
+    : (playbook?.template || '');
 
   useEffect(() => {
     if (!problem) return;
@@ -81,9 +88,9 @@ export function ProblemDrawer({
   }, [problem, prevProb, nextProb, onSelectProblem]);
 
   const copyTemplate = () => {
-    if (!playbook) return;
+    if (!activeTemplateCode) return;
     try {
-      navigator.clipboard.writeText(playbook.template);
+      navigator.clipboard.writeText(activeTemplateCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -259,23 +266,44 @@ export function ProblemDrawer({
                     </ul>
                   </section>
 
-                  {/* 5. Reusable Pattern Code Template */}
+                  {/* 5. Reusable Pattern Code Template (C++ / Python / Java / SQL) */}
                   <section className="space-y-2.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                        <Code2 className="h-4 w-4 text-zinc-400" /> 4. Reusable Pattern Template ({problem.pattern})
+                        <Code2 className="h-4 w-4 text-zinc-400" /> 4. Reusable Pattern Editorial ({problem.pattern})
                       </h2>
-                      <button
-                        type="button"
-                        onClick={copyTemplate}
-                        className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:bg-white/[0.08]"
-                      >
-                        {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                        {copied ? 'Copied' : 'Copy'}
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#06070b] p-0.5 font-mono text-[10px]">
+                          {[
+                            { id: 'cpp', label: 'C++' },
+                            { id: 'python', label: 'Python' },
+                            { id: 'java', label: 'Java' },
+                            ...(multiTemplates?.sql ? [{ id: 'sql', label: 'SQL' }] : []),
+                          ].map((l) => (
+                            <button
+                              key={l.id}
+                              type="button"
+                              onClick={() => setTplLang(l.id)}
+                              className={`rounded-md px-2 py-0.5 font-bold transition-colors ${
+                                effTplLang === l.id ? 'bg-sky-500/25 text-sky-200' : 'text-zinc-500 hover:text-zinc-300'
+                              }`}
+                            >
+                              {l.label}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={copyTemplate}
+                          className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:bg-white/[0.08]"
+                        >
+                          {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                          {copied ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
                     </div>
                     <pre className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#06070b] p-4 font-mono text-[12.5px] leading-6 text-zinc-200">
-                      <code><HighlightedCode code={playbook.template} /></code>
+                      <code><HighlightedCode code={activeTemplateCode} /></code>
                     </pre>
                   </section>
                 </article>

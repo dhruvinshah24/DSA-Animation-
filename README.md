@@ -1,6 +1,6 @@
 # DSA Quest — Visual Striver A2Z Studio
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-emerald?style=for-the-badge)](#verification)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-emerald?style=for-the-badge)](#verification-v110)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=for-the-badge)](https://dhruvinshah24.github.io/DSA-Animation-/)
 [![Problems](https://img.shields.io/badge/Striver%20A2Z-397%20Problems-34d399?style=for-the-badge)](#features)
 [![Visualizers](https://img.shields.io/badge/Studio%20Visualizers-44%20Animated-a78bfa?style=for-the-badge)](#features)
@@ -26,7 +26,7 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
 - **Complete Striver A2Z Sheet Tracker (18 Steps · 52 Sections · 397 Problems)**:
   - Sticky syllabus sidebar with per-step progress bars
   - Instant search (`/`), difficulty & status filters (`All / Todo / Solved / Saved / Interactive`)
-  - Full-screen Split-Pane Study Workspace for every problem with Key Insight, Mental Model, 4-Step Thinking Blueprint, Edge Cases & Traps, reusable template, practice links, auto-saved personal notes, and `←` / `→` keyboard stepping
+  - Full-screen Split-Pane Study Workspace for every problem with Key Insight, Mental Model, 4-Step Thinking Blueprint, Edge Cases & Traps, **multi-language reusable pattern editorial (`C++`, `Python`, `Java` + `SQL` analogues)**, practice links, auto-saved personal notes, and `←` / `→` keyboard stepping
 - **Step-by-Step Dry-Run Visualizer (44 Studio Problems)**:
   - Play, Pause, Step Forward/Back, Reset, timeline scrubber, speed slider (`0.5x`–`2x`), custom inputs with inline validation, live Variables & State watch, and synced **C++ / Java / Python** syntax-highlighted code
   - **Predict the Next Step Mode** pauses at decision points to quiz you before revealing the animation
@@ -53,7 +53,11 @@ An interactive, animation-first Data Structures & Algorithms learning studio bui
   - **Timed Mock Interview Simulator**: Distraction-free `45-min` Full & `15-min` Sprint rounds across 4 tracks (SWE Arrays, Graphs & DP, Mixed A2Z, Analyst Arrays + SQL) with phase checklist timers, progressive hints (`−15 XP`), edge-case checklist, and post-round scorecard
   - **Constraint-to-Complexity “Speed Decoder”**: `60s` drill with visual **`10⁸` ops/sec TLE Bar** (`Safe` vs `TLE`) across `14` real interview constraints
   - **Constraint → Algorithm Decoder**, Brute → Optimal Ladders, and Edge-Case Armor checklist
-- **Live Code Arena (10 Runnable JS Challenges)**: In-browser editor with line-number gutter, `Tab` indent, `Ctrl+Enter` run shortcut, real test cases, runtime in `ms`, and `console.log` output
+- **Multi-Language Code Arena (`10` DSA + `5` SQLite Challenges)**:
+  - **Python (Live Pyodide WASM)** — real in-browser Python 3 execution against test cases (lazy-loaded on first run, `0 kB` added to bundle)
+  - **SQL (Live SQLite WASM via `sql.js`)** — execute real queries on seeded interview tables with rendered result tables & exact-match checks
+  - **C++ (Editorial Workbench)** — blank starter stubs, hidden optimal solution toggle, Copy, and 1-click external compiler launch
+  - **JavaScript (Instant)** — native in-browser runner with `stdout` logs, `Tab` indent, `Ctrl+Enter` run, blank starter stubs & **Show/Load Solution** toggle
 - **Global Command Palette (`Ctrl+K` / `Cmd+K`)** & optional synthesized **Web Audio micro-SFX** with mute toggle
 
 ## Tech Stack
@@ -84,9 +88,9 @@ npm run build
 npm run preview
 ```
 
-## Verification (v1.0.0)
+## Verification (v1.1.0)
 
-- **370/370 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `300/300` Trainer, Placement & v1.0.0 regression checks (`397` Pattern Arcade problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, `20` SQL Arcade challenges, `4` Mock tracks, `14` Complexity drills vs `10⁸` budget, SM-2 `1d → 3d → 7d → 14d` scheduler, strict JSON backup validation, local-tz heatmap & keyboard/dialog guards)
+- **480/480 automated Node unit & integrity checks**: `70/70` Studio trace & integrity checks (`0` out-of-bounds `activeLine` highlights across C++/Java/Python, `0` duplicate IDs, `0` broken A2Z ↔ Studio links) + `410/410` Trainer, Placement, Arena & Editorial tests (`397` Pattern Arcade problems / `22` patterns, `15` Bug Bosses, `12` Aha! Ladders, `20` SQL Arcade challenges, `5` live SQLite sandbox queries, `10` multi-lang Code Arena stubs & JS test solutions, `12` multi-lang playbook templates, `4` Mock tracks, `14` Complexity drills vs `10⁸` budget, SM-2 `1d → 3d → 7d → 14d` scheduler, strict JSON backup validation, Core Patterns isolation)
 - **Production build:** `✓ 2054 modules transformed.` — `0` errors, `0` warnings, `0` chunks over `500 kB` (`18` assets, `1,164.2 kB` total, main bundle `376.05 kB` / `121.20 kB` gzipped)
 - **Subpath integrity:** Verified `7` HTML refs + `16` lazy chunk refs under `base: '/DSA-Animation-/'` — `0` missing assets
 - **GitHub Pages Auto-Deploy**: `.github/workflows/deploy.yml` builds cleanly on every push to `main` (requires **Settings → Pages → Source: GitHub Actions** enabled once in the repository)

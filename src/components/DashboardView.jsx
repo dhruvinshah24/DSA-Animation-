@@ -217,7 +217,7 @@ export function DashboardView({
           {[
             {
               label: 'Core Patterns',
-              done: Object.keys(progress.problems || {}).filter((k) => progress.problems[k]).length,
+              done: Object.keys(progress.problems || {}).filter((k) => progress.problems[k] && !k.startsWith('arena-')).length,
               total: TOTAL_COUNTS.visualizers || 44,
               bar: 'bg-cyan-400',
               onClick: () => onLaunchViz('studio'),
